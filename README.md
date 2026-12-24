@@ -241,7 +241,7 @@ Choose an AI in setup, or change it later under **Settings → Your AI**. The on
 
 | In setup | How it works | What you need |
 | --- | --- | --- |
-| Use ChatGPT | On Mac and Windows, speech becomes text on your computer by default, and exact navigation and screenshot commands stay there. Other requests send the text and a screenshot. If [speech to text is off](#who-hears-my-voice), as it is at first on Linux, ChatGPT gets your voice clip instead. | A ChatGPT account. Opensky gets OpenAI’s sign-in program for you if you don’t have Codex. |
+| Use ChatGPT | Speech becomes text on your computer by default, and exact navigation and screenshot commands stay there. Other requests send the text and a screenshot. If [speech to text is off](#who-hears-my-voice), ChatGPT gets your voice clip instead. | A ChatGPT account. Opensky gets OpenAI’s sign-in program for you if you don’t have Codex. |
 | Keep it on this Mac or this PC | Qwen3-VL 2B and speech recognition both run on your computer. | A 1.9 GB download, once. Mac and Windows. |
 | API key · OpenAI | Sends text and a screenshot on demand, with storage turned off. Starts with `gpt-6.1-terra`. **Live conversation** uses `gpt-realtime-2.1`. | [OpenAI API key](https://platform.openai.com/api-keys). Billed separately from ChatGPT. |
 | API key · Google | Starts with Gemini 4 Live, which streams your voice and screen while you talk. Turn off **Live conversation** to send text and a screenshot on demand with `gemini-4-neon`. | [Google Gemini API key](https://aistudio.google.com/apikey) |
@@ -321,7 +321,7 @@ Open **Settings → Voice** before you speak. It shows where your voice goes wit
 
 - **Your computer.** This is the default on Mac and Windows, and the only way with your own server, DeepSeek, Vercel or TrustedRouter. Your AI gets the text.
 - **A live conversation.** Your voice goes to that AI while you talk.
-- **ChatGPT.** If **Turn speech into text on this computer** is off, ChatGPT gets a voice clip of each request, provided the model understands speech. It starts off on Linux. If you turned it off in an earlier version, it stays off after an update. Turn it on to keep the sound on your computer. Linux also needs [Whisper](docs/local.md#add-voice-with-whisper) for that. Starting Whisper doesn’t turn it on for you.
+- **ChatGPT.** If **Turn speech into text on this computer** is off, ChatGPT gets a voice clip of each request, provided the model understands speech. If you turned it off in an earlier version, it stays off after an update. Turn it on to keep the sound on your computer.
 - **OpenRouter on Linux.** If the model you picked understands speech, OpenRouter and that model’s provider get a voice clip of each request. On Mac and Windows they get the text.
 
 If speech recognition on your computer fails, voice stops. Opensky never sends the sound somewhere else instead.

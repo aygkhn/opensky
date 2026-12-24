@@ -80,7 +80,7 @@ Some topics have their own document, and this guide links to it instead of repea
 | [Built-in commands](#built-in-commands) | ✅ | ✅ | ✅ | niri and Sway only have four |
 | [Its own pointer](#clicking-and-typing) | ✅ | ✅ | ➖ | On Linux it moves your real pointer, once your hand rests. On Windows 10 its pointer blinks |
 | [Asking first](#asking-first) | ✅ | ✅ | ✅ | |
-| [Saying “Allow”](#asking-first) | ✅ | ✅ | 🟡 | Needs Whisper on Linux |
+| [Saying “Allow”](#asking-first) | ✅ | ✅ | ✅ | Whisper is in the Linux x64 app |
 | [Pointing things out](#pointing-things-out) | ✅ | ✅ | ✅ | |
 | [Numbers](#numbers) | ✅ | ✅ | 🟡 | X11 at normal display scaling only |
 | [Separate browser window](#separate-browser-window) | ✅ | ✅ | 🟡 | Typed commands only. Unavailable in limited niri and Sway mode |
@@ -1241,7 +1241,6 @@ Things we know about. [The roadmap](ROADMAP.md) says what comes next, and [the o
 
 | Gap | Where |
 | --- | --- |
-| Speech isn’t in the Linux download | [Voice](#voice) |
 | The 0.9 look needs a try on real Windows and Linux desktops | [Setup](#setup) |
 | We need a result from Windows 11 with Smart App Control on | [Windows](#windows-mac-and-linux) |
 | On Windows, the private AI runs on the processor only. With two processor cores, an answer takes about 70 seconds, or 30 with a smaller picture | [Your AI](#your-ai) |

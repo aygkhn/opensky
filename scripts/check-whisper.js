@@ -23,7 +23,9 @@ const folder = path.resolve(
     path.join(
       __dirname,
       "../vendor/whisper",
-      (process.platform === "win32" ? "win" : "mac") + "-" + process.arch,
+      ({ win32: "win", darwin: "mac" }[process.platform] || "linux") +
+        "-" +
+        process.arch,
     ),
 );
 

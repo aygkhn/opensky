@@ -96,6 +96,7 @@ function verifyResources(root, electronPlatformName, cpu, projectDir) {
         throw Error(
           "The GNOME desktop portal helper must be available to Python.",
         );
+    verifyPrograms(root, electronPlatformName, cpu);
     return;
   }
   // Voice must work on a computer with nothing else installed.

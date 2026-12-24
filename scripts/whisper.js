@@ -67,10 +67,8 @@ async function download(output) {
 }
 
 async function main() {
-  // The Linux CI runner builds a local server for the voice tests only.
-  const testLinux = platform === "linux" && process.argv[2] === "--test-linux";
-  if (!os && !testLinux) {
-    console.log("Speech recognition is packaged on macOS and Windows only.");
+  if (!os && platform !== "linux") {
+    console.log("Speech recognition isn’t packaged for this system.");
     return;
   }
   const output = folder("whisper");

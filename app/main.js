@@ -260,16 +260,17 @@ const packagedPrograms = (name) =>
         __dirname,
         "../vendor",
         name,
-        (mac ? "mac" : "win") + "-" + process.arch,
+        (mac ? "mac" : windows ? "win" : "linux") + "-" + process.arch,
       );
 function packagedWhisper() {
-  if (linux || process.env.OPENSKY_WHISPER_PORT) return;
+  if (process.env.OPENSKY_WHISPER_PORT) return;
   const server = new WhisperServer(packagedPrograms("whisper"), {
     translated: windows && app.runningUnderARM64Translation,
   });
   server.incomplete = !server.available();
-  // From source, people may not have built it. An installed app always has it.
-  if (server.incomplete && !app.isPackaged) return;
+  // From source, people may not have built it. An installed app always has it,
+  // except on Linux, where a package can be made without it.
+  if (server.incomplete && (linux || !app.isPackaged)) return;
   whisper = server;
   usePackagedWhisper(server);
 }
