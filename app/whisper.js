@@ -1,7 +1,8 @@
 const childProcess = require("node:child_process");
 const { randomBytes } = require("node:crypto");
-const { existsSync } = require("node:fs");
+const { existsSync, statSync } = require("node:fs");
 const { createServer } = require("node:net");
+const { availableParallelism, loadavg } = require("node:os");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { wave } = require("./speech");
@@ -10,6 +11,18 @@ const { wave } = require("./speech");
 const model = "ggml-base-q5_1.bin";
 const modelDigest =
   "422f1ae452ade6f30a004d7e5c6a43195e4433bc370bf23fac9cc591f01a8898";
+// Slower, but it hears languages such as Turkish much better. On Linux,
+// scripts/install-linux.sh --better-voice puts it in Opensky's data folder.
+const betterModel = {
+  file: "ggml-small-q5_1.bin",
+  size: 190085487,
+  digest: "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb",
+};
+// The server's threads wait for each other. On a busy computer, four of them
+// take more than twice as long as one, so only use processors that are free.
+function freeThreads(count = availableParallelism(), busy = loadavg()[0]) {
+  return Math.max(1, Math.min(4, Math.floor(count - busy)));
+}
 function programs(platform, arch = process.arch) {
   if (platform !== "win32") return ["whisper-server"];
   return arch === "arm64"
@@ -161,6 +174,17 @@ class PackagedServer {
 }
 
 class WhisperServer extends PackagedServer {
+  constructor(dir, { extra, ...options } = {}) {
+    super(dir, options);
+    this.extra = extra;
+  }
+  // An unfinished download has another size.
+  better() {
+    if (this.platform !== "linux" || !this.extra) return;
+    const file = join(this.extra, betterModel.file);
+    if (statSync(file, { throwIfNoEntry: false })?.size === betterModel.size)
+      return file;
+  }
   available() {
     return files(this.platform, this.arch).every((name) =>
       existsSync(join(this.dir, name)),
@@ -171,7 +195,9 @@ class WhisperServer extends PackagedServer {
     // characters outside the Windows code page, like some account names.
     return [
       ["--host", "127.0.0.1", "--port", String(port)],
-      ["--request-path", path, "--model", model],
+      // Windows has no load average.
+      this.platform === "linux" ? ["--threads", String(freeThreads())] : [],
+      ["--request-path", path, "--model", this.better() ?? model],
     ].flat();
   }
   async warm(url, options) {
@@ -197,6 +223,8 @@ class WhisperServer extends PackagedServer {
   }
 }
 module.exports = {
+  betterModel,
+  freeThreads,
   PackagedServer,
   WhisperServer,
   files,

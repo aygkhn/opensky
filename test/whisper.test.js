@@ -4,7 +4,14 @@ const { EventEmitter } = require("node:events");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { WhisperServer, files, programs } = require("../app/whisper");
+const {
+  WhisperServer,
+  betterModel,
+  files,
+  freeThreads,
+  model,
+  programs,
+} = require("../app/whisper");
 const { ModelServer } = require("../app/on-device");
 const LocalVision = require("../app/local-vision");
 const {
@@ -575,4 +582,25 @@ test("an answer without language figures falls back to automatic, without hints"
       report: false,
     });
   }
+});
+
+test("speech uses only the processors that are free", () => {
+  assert.equal(freeThreads(8, 0.4), 4);
+  assert.equal(freeThreads(8, 5.5), 2);
+  assert.equal(freeThreads(8, 80), 1);
+  assert.equal(freeThreads(2, 0), 2);
+});
+
+test("Linux uses the better model only once all of it is there", (t) => {
+  const extra = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-model-"));
+  t.after(() => fs.rmSync(extra, { recursive: true, force: true }));
+  const chosen = (platform) =>
+    new WhisperServer("/speech", { platform, extra }).args(1, "/x").at(-1);
+  const file = path.join(extra, betterModel.file);
+  assert.equal(chosen("linux"), model);
+  fs.writeFileSync(file, "half");
+  assert.equal(chosen("linux"), model);
+  fs.truncateSync(file, betterModel.size);
+  assert.equal(chosen("linux"), file);
+  assert.equal(chosen("darwin"), model);
 });

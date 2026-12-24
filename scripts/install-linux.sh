@@ -1,12 +1,27 @@
 #!/usr/bin/env bash
 # Build Opensky from this folder and install it for the current user.
 #   scripts/install-linux.sh            install what is checked out
-#   scripts/install-linux.sh --update   get the fork's tested main first
+#   scripts/install-linux.sh --update   get the fork’s main first
+#   scripts/install-linux.sh --better-voice
+#     only add a bigger speech model (190 MB), slower but better at Turkish
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
 
 target="${XDG_DATA_HOME:-$HOME/.local/share}"
 place="$HOME/.local/opt/opensky"
+
+if [ "${1:-}" = --better-voice ]; then
+  folder="${XDG_CONFIG_HOME:-$HOME/.config}/Opensky/whisper"
+  read -r file digest < <(node -p \
+    'const { betterModel: m } = require("./app/whisper"); m.file + " " + m.digest')
+  mkdir -p "$folder"
+  curl --fail --location --output "$folder/$file.part" \
+    "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/$file"
+  echo "$digest  $folder/$file.part" | sha256sum --check --quiet
+  mv "$folder/$file.part" "$folder/$file"
+  echo "Opensky uses it from the next start. Delete $folder/$file to go back."
+  exit 0
+fi
 
 if [ "${1:-}" = --update ]; then
   if [ -n "$(git status --porcelain)" ]; then
