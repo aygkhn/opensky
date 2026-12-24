@@ -3028,6 +3028,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       // These desktops deliver each key to the current window. Never
       // queue the rest of the text while a focus change could redirect it.
       const gap = 12;
+      await driver.letters?.(s.text);
       for (const character of s.text) {
         const start = performance.now();
         await checkKeys();
