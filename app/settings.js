@@ -565,6 +565,12 @@ const pages = {
         tr("Quick commands that skip your AI"),
       ),
       section(
+        "interface",
+        tr("App language"),
+        interfaces.find(([id]) => id === prefs.interfaceLanguage)?.[1] ||
+          tr("Automatic"),
+      ),
+      section(
         "instructions",
         tr("Instructions"),
         tr("How Opensky should work with you"),
@@ -667,6 +673,25 @@ const pages = {
       tip(tr("These happen right away, without your AI.")),
     ];
   },
+  interface() {
+    return [
+      choices(
+        tr("App language"),
+        [
+          {
+            value: "auto",
+            title: tr("Automatic"),
+            detail: tr("The language of your system"),
+            badge: tr("Suggested"),
+          },
+          ...interfaces.map(([value, title]) => ({ value, title })),
+        ],
+        prefs.interfaceLanguage,
+        attempt((id) => set("interfaceLanguage", id)),
+      ),
+      tip(tr("Opensky uses it from the next time it opens.")),
+    ];
+  },
   instructions() {
     const area = h("textarea.area", {
       "aria-label": tr("Instructions"),
@@ -714,6 +739,14 @@ const pages = {
     ];
   },
 };
+// Each in its own language, so people can find theirs.
+const interfaces = [
+  ["en", "English"],
+  ["ko", "한국어"],
+  ["tr", "Türkçe"],
+  ["zh-Hans", "简体中文"],
+  ["zh-Hant", "繁體中文"],
+];
 const titles = {
   ai: ["Your AI", "main"],
   models: ["More models", "ai"],
@@ -726,6 +759,7 @@ const titles = {
   shortcut: ["Shortcut", "main"],
   more: ["More", "main"],
   commands: ["What you can say", "more"],
+  interface: ["App language", "more"],
   instructions: ["Instructions", "more"],
   updates: ["Updates", "more"],
 };

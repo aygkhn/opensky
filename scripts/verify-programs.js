@@ -1,7 +1,13 @@
 const { createHash } = require("node:crypto");
 const { existsSync, readdirSync, readFileSync } = require("node:fs");
 const { join } = require("node:path");
-const { files, model, modelDigest, forArm } = require("../app/whisper");
+const {
+  files,
+  model,
+  modelDigest,
+  forArm,
+  forGraphics,
+} = require("../app/whisper");
 const { program } = require("../app/on-device");
 const { helperFile } = require("../app/controls/windows");
 
@@ -30,6 +36,8 @@ function verifyPrograms(root, platform, arch, digest = modelDigest) {
       expected.push(own);
       ported.push(join(name, own));
     }
+    // A Linux package can leave out the graphics build.
+    if (name === "whisper" && platform === "linux") expected.push(forGraphics);
     const extra = found.find((file) => !expected.includes(file));
     if (extra) throw Error(`Unexpected file in ${name}: ${extra}`);
   }

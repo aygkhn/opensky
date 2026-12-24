@@ -48,6 +48,7 @@ const { setTimeout: delay } = require("node:timers/promises");
 const { setDefaultAutoSelectFamilyAttemptTimeout } = require("node:net");
 const {
   languageCatalog,
+  keyboardLanguages,
   languageCode,
   languageInstructions,
   spokenStop,
@@ -894,6 +895,7 @@ function settings() {
     // Who turns speech into text: this computer or the AI itself.
     hears: hearsDirectly() ? "ai" : "here",
     language: languageCode(config.language),
+    interfaceLanguage: config.interfaceLanguage || "auto",
     languages: languageCatalog(),
     preferences: config.preferences || "",
     slow: !!config.slow,
@@ -2307,11 +2309,32 @@ function alreadyThere(name) {
     app.id.toLowerCase() === target.replace(/:$/, ".exe") && /:$/.test(target)
   );
 }
+// Programs and folders that have a name in every language.
+const titles = [
+  "Browser",
+  "Calculator",
+  "Calendar",
+  "Camera",
+  "Desktop",
+  "Documents",
+  "Downloads",
+  "Files",
+  "Mail",
+  "Music",
+  "Notes",
+  "Pictures",
+  "Settings",
+  "Videos",
+];
+function title(name) {
+  const shown = name.replace(/^\w/, (c) => c.toUpperCase());
+  return titles.includes(shown) ? tr(shown) : shown;
+}
 // What the bar says while something happens. Never the words being typed.
 function doing({ action, text }) {
   if (action === "open")
     return tr("Opening {name}", {
-      name: text.replace(/^\w/, (c) => c.toUpperCase()),
+      name: title(text),
     });
   return tr(
     {
@@ -3281,7 +3304,10 @@ function connect() {
       // After doing something, a few words are enough. An answer stays open.
       const end = () =>
         finish(
-          tr(message),
+          // A quick command names what was said, which stays as it is.
+          message.startsWith("Done · ")
+            ? tr("Done") + message.slice(4)
+            : tr(message),
           acted && message.length <= 48 && !/[\n?]/.test(message)
             ? "done"
             : "reply",
@@ -4120,6 +4146,18 @@ else
     const systemLanguages = app.getPreferredSystemLanguages();
     locale = language(systemLanguages[0] || app.getLocale());
     expectLanguages(systemLanguages);
+    // An English system with a Turkish keyboard belongs to someone who may well
+    // speak Turkish. Read it in the background and carry on without it.
+    if (driver.gnome)
+      execFile(
+        "gsettings",
+        ["get", "org.gnome.desktop.input-sources", "sources"],
+        { timeout: 5000 },
+        (error, out) => {
+          if (!error)
+            expectLanguages([...systemLanguages, ...keyboardLanguages(out)]);
+        },
+      );
     configPath = path.join(app.getPath("userData"), "preferences.json");
     if (driver.gnome) {
       const file = path.join(app.getPath("userData"), "gnome-session");
@@ -4148,6 +4186,8 @@ else
         console.warn("Could not read preferences. Using defaults.");
       }
     }
+    if ((config.interfaceLanguage || "auto") !== "auto")
+      locale = language(config.interfaceLanguage);
     packagedWhisper();
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.

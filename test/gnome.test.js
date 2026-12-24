@@ -705,8 +705,11 @@ spec = importlib.util.spec_from_file_location("portal", sys.argv[1])
 portal = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(portal)
 
-def run(events, until=2.0):
-    """Poll every 40 ms. Return when the person was first noticed."""
+def run(events, until=2.0, reply=lambda now: 0.002):
+    """Poll every 40 ms. Return when the person was first noticed.
+
+    GNOME notes the idle time after its reply was held up for so long.
+    """
     a = portal.Activity()
     latest, now, queue = 0.0, 1.0, sorted(events)
     while now < until:
@@ -718,16 +721,29 @@ def run(events, until=2.0):
             if kind == "frame":
                 a.pointer(at)
                 continue
-            latest = at
-            if kind == "ours":
+            if kind != "sent":
+                latest = at
+            if kind in ("ours", "sent"):
                 a.sent = at
-        a.update(now, now - latest)
-        if a.active(now):
+        held = reply(now)
+        while queue and queue[0][1] == "late" and queue[0][0] <= now + held:
+            latest = queue.pop(0)[0]
+        a.update(now, now + held - latest, held)
+        if a.active(now + held):
             return now
         now += 0.04
     return None
 
 assert run([]) is None
+# A busy GNOME handles our key 100 ms after it accepted it. That's still ours.
+busy = lambda now: 0.1 if 1.1 <= now < 1.2 else 0.002
+assert run([(1.1, "sent"), (1.2, "late")], reply=busy) is None
+# Its slow reply alone doesn't make our input look newer than it was.
+assert run([(1.1, "ours")], reply=lambda now: 0.1) is None
+# Someone who types on is still noticed while GNOME is busy, or was.
+assert 1.5 < run([(1.1, "ours"), (1.5, "key")], reply=lambda now: 0.1) < 1.75
+typing = [(1.5 + i / 10, "key") for i in range(20)]
+assert run([(1.1, "ours"), *typing], 3.5, lambda now: 0.9) is not None
 assert run([(1.1, "ours"), (1.2, "ours")]) is None
 assert 1.2 < run([(1.2, "key")]) < 1.4
 assert 1.3 < run([(1.1, "ours"), (1.3, "key")]) < 1.5

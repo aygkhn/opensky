@@ -63,6 +63,12 @@ Keep the executable and its resources together. Add `~/.local/bin` to your deskt
 sudo dnf install nodejs npm git cmake gcc-c++ python3-gobject xdg-desktop-portal-gnome
 ```
 
+With these packages too, it also builds Whisper for the graphics chip. Speech is then several times faster on a busy computer, and a computer without a usable chip keeps using the processor:
+
+```bash
+sudo dnf install glslc vulkan-headers vulkan-loader-devel spirv-headers-devel
+```
+
 ## 3. Set up shortcuts on Omarchy
 
 Hyprland can intercept Ctrl + Space and Esc. Run `omarchy menu keybindings --print` to check for conflicts, then copy the [Opensky shortcuts and window rules](../packaging/omarchy/opensky.lua) into `~/.config/hypr/bindings.lua`. These rules use Omarchy’s Lua configuration and keep the bar floating.

@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { verifyPrograms } = require("../scripts/verify-programs");
-const { files, model } = require("../app/whisper");
+const { files, forGraphics, model } = require("../app/whisper");
 const { program } = require("../app/on-device");
 const { helperFile } = require("../app/controls/windows");
 const { build } = require("../package.json");
@@ -64,7 +64,7 @@ for (const [platform, key, arch] of [
           : filter;
       const own = (name) => name.endsWith("-arm64.exe");
       assert.deepEqual(
-        allowed.filter((name) => !own(name)).sort(),
+        allowed.filter((name) => !own(name) && name !== forGraphics).sort(),
         [...folders[to]].sort(),
       );
       assert.deepEqual(

@@ -1,4 +1,21 @@
 const korean = {
+  Browser: "브라우저",
+  Calculator: "계산기",
+  Calendar: "캘린더",
+  Camera: "카메라",
+  Desktop: "바탕화면",
+  Documents: "문서",
+  Downloads: "다운로드",
+  Files: "파일",
+  Mail: "메일",
+  Music: "음악",
+  Notes: "메모",
+  Pictures: "사진",
+  Videos: "동영상",
+  "App language": "앱 언어",
+  "The language of your system": "시스템 언어",
+  "Opensky uses it from the next time it opens.":
+    "다음에 Opensky를 열 때부터 적용돼요.",
   "Paused · Open the app in Wayland mode to type.":
     "일시 정지 · 입력하려면 앱을 Wayland 모드로 여세요.",
   "Opensky checks one picture of your screen on this computer, then discards it.":
@@ -920,6 +937,22 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  Browser: "浏览器",
+  Calculator: "计算器",
+  Calendar: "日历",
+  Camera: "相机",
+  Desktop: "桌面",
+  Documents: "文稿",
+  Downloads: "下载",
+  Files: "文件",
+  Mail: "邮件",
+  Music: "音乐",
+  Notes: "备忘录",
+  Pictures: "图片",
+  Videos: "视频",
+  "App language": "应用语言",
+  "The language of your system": "系统的语言",
+  "Opensky uses it from the next time it opens.": "下次打开 Opensky 时生效。",
   "Paused · Open the app in Wayland mode to type.":
     "已暂停 · 请以 Wayland 模式打开应用以便输入。",
   "Opensky checks one picture of your screen on this computer, then discards it.":
@@ -1839,6 +1872,22 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  Browser: "瀏覽器",
+  Calculator: "計算機",
+  Calendar: "行事曆",
+  Camera: "相機",
+  Desktop: "桌面",
+  Documents: "文件",
+  Downloads: "下載項目",
+  Files: "檔案",
+  Mail: "郵件",
+  Music: "音樂",
+  Notes: "備忘錄",
+  Pictures: "圖片",
+  Videos: "影片",
+  "App language": "App 語言",
+  "The language of your system": "系統的語言",
+  "Opensky uses it from the next time it opens.": "下次開啟 Opensky 時生效。",
   "Paused · Open the app in Wayland mode to type.":
     "已暫停 · 請以 Wayland 模式開啟應用程式以便輸入。",
   "Opensky checks one picture of your screen on this computer, then discards it.":
@@ -2759,6 +2808,23 @@ const traditionalChinese = {
 };
 
 const turkish = {
+  Browser: "Tarayıcı",
+  Calculator: "Hesap makinesi",
+  Calendar: "Takvim",
+  Camera: "Kamera",
+  Desktop: "Masaüstü",
+  Documents: "Belgeler",
+  Downloads: "İndirilenler",
+  Files: "Dosyalar",
+  Mail: "E-posta",
+  Music: "Müzik",
+  Notes: "Notlar",
+  Pictures: "Resimler",
+  Videos: "Videolar",
+  "App language": "Uygulama dili",
+  "The language of your system": "Sisteminin dili",
+  "Opensky uses it from the next time it opens.":
+    "Opensky bir sonraki açılışta bu dili kullanır.",
   "Paused · Open the app in Wayland mode to type.":
     "Duraklatıldı · Yazmak için uygulamayı Wayland modunda aç.",
   "Opensky checks one picture of your screen on this computer, then discards it.":

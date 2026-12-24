@@ -176,6 +176,7 @@
           "to": "whisper",
           "filter": [
             "whisper-server",
+            "whisper-server-vulkan",
             "ggml-base-q5_1.bin",
             "LICENSE"
           ]

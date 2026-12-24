@@ -31,6 +31,8 @@ function programs(platform, arch = process.arch) {
 }
 // What the x64 package calls the same program built for Windows on ARM.
 const forArm = (program) => program.replace(/\.exe$/, "-arm64.exe");
+// The same program for the graphics chip on Linux. A package can leave it out.
+const forGraphics = "whisper-server-vulkan";
 const files = (platform, arch) => [
   ...programs(platform, arch),
   model,
@@ -89,11 +91,14 @@ class PackagedServer {
         return await this.open(this.programs[0]);
       } catch (error) {
         failure = error;
+        // No driver, no usable graphics chip, or one that crashed.
+        if (this.programs[0] === forGraphics)
+          this.programs = [this.programs[1]];
+        // This PC can't run the faster build. Stay on the compatible one.
+        else if (error.code === illegalInstruction && this.programs.length > 1)
+          this.programs = this.programs.slice(1);
         // It already had a full minute. Don't keep someone waiting for three.
         if (error.name === "TimeoutError") break;
-        // This PC can't run the faster build. Stay on the compatible one.
-        if (error.code === illegalInstruction && this.programs.length > 1)
-          this.programs = this.programs.slice(1);
       }
     }
     throw failure ?? Error("Opensky is closing.");
@@ -104,13 +109,22 @@ class PackagedServer {
     // Web pages can send requests to a local port, so the path is a secret.
     const path = "/" + randomBytes(16).toString("hex");
     const url = "http://127.0.0.1:" + port + path;
+    const graphics = program === forGraphics;
     const child = this.spawn(join(this.dir, program), this.args(port, path), {
       cwd: this.folder(),
       windowsHide: true,
       // The server exits when this pipe closes, even if Opensky crashes.
-      stdio: ["pipe", "ignore", "ignore"],
+      stdio: ["pipe", "ignore", graphics ? "pipe" : "ignore"],
     });
     this.child = child;
+    // Without a chip it can use, this build quietly runs on the processor.
+    let found = !graphics;
+    let log = "";
+    child.stderr?.on("data", (data) => {
+      if (found) return;
+      log = (log + data).slice(-4000);
+      found = /Vulkan\d+ total size/.test(log);
+    });
     const controller = new AbortController();
     const exited = new Promise((_, reject) => {
       const end = (error) => {
@@ -146,6 +160,14 @@ class PackagedServer {
       throw cause;
     }
     if (this.child !== child) throw Error("The server stopped.");
+    // The log can arrive just after the first answer.
+    for (let i = 0; i < 20 && !found; i++) await delay(25);
+    if (this.child !== child) throw Error("The server stopped.");
+    if (!found) {
+      this.child = null;
+      child.kill();
+      throw Error("No graphics chip for speech.");
+    }
     return (this.url = url);
   }
   async check(url, stopped) {
@@ -177,10 +199,20 @@ class WhisperServer extends PackagedServer {
   constructor(dir, { extra, ...options } = {}) {
     super(dir, options);
     this.extra = extra;
+    if (
+      this.platform === "linux" &&
+      !options.list &&
+      existsSync(join(dir, forGraphics))
+    )
+      this.programs = [forGraphics, ...this.programs];
   }
-  // An unfinished download has another size. A computer that is too busy to
+  // One thread is enough to feed the graphics chip.
+  free() {
+    return this.programs[0] === forGraphics ? 4 : freeThreads();
+  }
+  // An unfinished download has another size. A processor that is too busy to
   // run it in time gets the included model.
-  better(free = freeThreads()) {
+  better(free = this.free()) {
     if (this.platform !== "linux" || !this.extra || free < 3) return;
     const file = join(this.extra, betterModel.file);
     if (statSync(file, { throwIfNoEntry: false })?.size === betterModel.size)
@@ -198,13 +230,14 @@ class WhisperServer extends PackagedServer {
     this.url = null;
     this.child?.kill();
   }
-  args(port, path, free = freeThreads()) {
+  args(port, path, free = this.free()) {
+    const threads = this.programs[0] === forGraphics ? 1 : free;
     // Use a relative model path. The server can't open one that contains
     // characters outside the Windows code page, like some account names.
     return [
       ["--host", "127.0.0.1", "--port", String(port)],
       // Windows has no load average.
-      this.platform === "linux" ? ["--threads", String(free)] : [],
+      this.platform === "linux" ? ["--threads", String(threads)] : [],
       ["--request-path", path, "--model", this.better(free) ?? model],
     ].flat();
   }
@@ -236,6 +269,7 @@ module.exports = {
   PackagedServer,
   WhisperServer,
   files,
+  forGraphics,
   programs,
   forArm,
   model,

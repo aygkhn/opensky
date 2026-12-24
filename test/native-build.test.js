@@ -66,3 +66,16 @@ test("Windows ARM builds use the portable Clang toolset and no x86 instructions"
     assert.deepEqual(serverBuilds(target, "darwin", "arm64"), { [target]: [] });
   }
 });
+
+test("Linux adds a graphics build of Whisper only where it can be built", () => {
+  const { serverBuilds } = require("../scripts/native-build");
+  const { forGraphics } = require("../app/whisper");
+  const linux = (target, vulkan) =>
+    serverBuilds(target, "linux", "x64", false, () => vulkan);
+  assert.deepEqual(linux("whisper-server", true), {
+    "whisper-server": [],
+    [forGraphics]: ["-DGGML_VULKAN=ON"],
+  });
+  assert.deepEqual(linux("whisper-server", false), { "whisper-server": [] });
+  assert.deepEqual(linux("llama-server", true), { "llama-server": [] });
+});

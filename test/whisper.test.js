@@ -8,6 +8,7 @@ const {
   WhisperServer,
   betterModel,
   files,
+  forGraphics,
   freeThreads,
   model,
   programs,
@@ -616,3 +617,62 @@ test("Linux uses the better model only once all of it is there", (t) => {
   server.tooSlow();
   assert.equal(killed, 1);
 });
+
+function graphicsServer(t, behave) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-graphics-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const name of [...files("linux", "x64"), forGraphics])
+    fs.writeFileSync(path.join(dir, name), "");
+  const launched = [];
+  const spawn = (program, args) => {
+    const child = new EventEmitter();
+    child.stdin = Object.assign(new EventEmitter(), { end() {} });
+    child.stderr = new EventEmitter();
+    child.kill = () => (child.killed = true);
+    const name = path.basename(program);
+    launched.push({ name, args, child });
+    behave(name, child);
+    return child;
+  };
+  const server = new WhisperServer(dir, {
+    platform: "linux",
+    arch: "x64",
+    spawn,
+    request: healthy,
+  });
+  t.after(() => server.close());
+  return { server, launched };
+}
+
+test("speech on Linux runs on the graphics chip when there is one", async (t) => {
+  const { server, launched } = graphicsServer(t, (name, child) =>
+    // The log arrives in pieces.
+    setImmediate(() => {
+      child.stderr.emit("data", "whisper_model_load:  Vulk");
+      child.stderr.emit("data", "an0 total size =    59.12 MB");
+    }),
+  );
+  await server.start();
+  assert.deepEqual(
+    launched.map((l) => l.name),
+    [forGraphics],
+  );
+  const { args } = launched[0];
+  assert.equal(args[args.indexOf("--threads") + 1], "1");
+});
+
+for (const [why, behave] of [
+  ["finds no chip", () => {}],
+  ["can't load the driver", (child) => child.emit("exit", 127)],
+])
+  test(`speech moves to the processor when the graphics build ${why}`, async (t) => {
+    const { server, launched } = graphicsServer(t, (name, child) => {
+      if (name === forGraphics) setImmediate(() => behave(child));
+    });
+    await server.start();
+    assert.deepEqual(
+      launched.map((l) => l.name),
+      [forGraphics, "whisper-server"],
+    );
+    assert.equal(server.programs.length, 1);
+  });

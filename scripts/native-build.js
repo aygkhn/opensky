@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const { availableParallelism, tmpdir } = require("node:os");
 const { join } = require("node:path");
 
-const { forArm } = require("../app/whisper");
+const { forArm, forGraphics } = require("../app/whisper");
 
 const project = join(__dirname, "..");
 const recipe = join(project, "packaging", "servers");
@@ -59,7 +59,24 @@ function windowsOptions(cpu) {
   ];
 }
 
-function serverBuilds(target, system = platform, cpu = arch, beside = ported) {
+// What the graphics build needs. Without it, speech uses the processor.
+function hasVulkan() {
+  const found = (...command) =>
+    spawnSync(command[0], command.slice(1), { stdio: "ignore" }).status === 0;
+  return (
+    found("glslc", "--version") &&
+    found("pkg-config", "--exists", "vulkan", "SPIRV-Headers")
+  );
+}
+function serverBuilds(
+  target,
+  system = platform,
+  cpu = arch,
+  beside = ported,
+  vulkan = hasVulkan,
+) {
+  if (system === "linux" && target === "whisper-server" && vulkan())
+    return { [target]: [], [forGraphics]: ["-DGGML_VULKAN=ON"] };
   if (system !== "win32") return { [target]: [] };
   const file = beside ? forArm(target + ".exe") : target + ".exe";
   // Without these the private model needs about 60% longer. An older processor

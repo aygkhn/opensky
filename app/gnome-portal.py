@@ -184,34 +184,46 @@ class Activity:
     """
 
     MARGIN = 0.03
+    # A busy GNOME accepts our input at once but handles it later, so it seems
+    # newer than it was. Its replies are held up just as long. Allow for the
+    # slowest one of the last second, but never miss someone who types on.
+    BUSY = 1.0
+    MOST = 0.25
     WAIT = 0.09
     RECENT = 0.5
 
     def __init__(self):
         self.sent = self.quiet = self.moved = 0.0
-        self.touched = -1.0
+        self.touched = self.noticed = -1.0
         self.pending = None
+        self.replies = []
 
     def settle(self, now, seconds):
         self.quiet = now + seconds
         self.pending = None
-        self.touched = -1.0
+        self.touched = self.noticed = -1.0
 
     def pointer(self, now):
         self.moved = now
 
-    def update(self, now, idle):
+    def update(self, now, idle, reply=0.0):
+        """Take the time before asking GNOME, its answer and how long it took."""
+        self.replies = [r for r in self.replies if now - r[0] < self.BUSY]
+        self.replies.append((now, reply))
+        slowest = min(self.MOST, max(took for _, took in self.replies))
+        margin = self.MARGIN + slowest
         latest = now - idle
-        if latest > self.sent + self.MARGIN and latest > self.quiet:
-            if self.pending is None and latest > self.touched + self.MARGIN:
+        if latest > self.sent + margin and latest > self.quiet:
+            if self.pending is None and latest > self.touched + margin:
                 self.pending = latest
         if self.pending is not None and now - self.pending >= self.WAIT:
             if self.moved < self.pending - self.WAIT:
                 self.touched = max(self.pending, latest)
+                self.noticed = now + reply
             self.pending = None
 
     def active(self, now):
-        return self.touched > 0 and now - self.touched < self.RECENT
+        return self.noticed > 0 and now - self.noticed < self.RECENT
 
 
 def can_share(results):
@@ -508,8 +520,9 @@ class Desktop:
         return reply.unpack()[0] / 1000
 
     def poll(self):
+        asked = time.monotonic()
         idle = self.idle()
-        self.activity.update(time.monotonic(), idle)
+        self.activity.update(asked, idle, time.monotonic() - asked)
         return True
 
     def closed(self):

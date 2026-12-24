@@ -37,6 +37,29 @@ const name = (code) => writingSystems[code] || english.of(code) || code;
 function languageCode(value) {
   return supported.has(value) ? value : "auto";
 }
+// The layouts that GNOME lists, such as [('xkb', 'tr+f')], for the languages
+// that people type with them. Many people use the English ones for anything.
+const layouts = {
+  br: "pt",
+  cz: "cs",
+  dk: "da",
+  gr: "el",
+  il: "he",
+  ir: "fa",
+  jp: "ja",
+  kr: "ko",
+  latam: "es",
+  se: "sv",
+  ua: "uk",
+};
+for (const code of "bg de es fi fr hr hu it lt lv no pl pt ro ru sk th tr vn".split(
+  " ",
+))
+  layouts[code] ??= code === "vn" ? "vi" : code;
+function keyboardLanguages(sources) {
+  const found = [...String(sources).matchAll(/'xkb', '([a-z]+)/g)];
+  return [...new Set(found.map(([, code]) => layouts[code]))].filter(Boolean);
+}
 function whisperLanguage(value) {
   const id = languageCode(value);
   if (id === "auto") return "auto";
@@ -89,7 +112,7 @@ function normalize(text) {
 }
 // Match only the whole command. Keep every character inside the words.
 function spokenStop(text) {
-  return /^(?:stop(?: listening)?|停止(?:聆[听聽])?|(?:듣기 )?중지|(?:dinlemeyi )?dur(?:dur)?)$/u.test(
+  return /^(?:stop(?: listening)?|停止(?:聆[听聽])?|(?:듣기 )?중지|dinlemeyi durdur|(?:tamam[, ]*)?dur(?:[, ]*dur)*|i\u0307?ptaa?l(?: et)?|vazgeç)$/u.test(
     sentence(text.normalize("NFC").toLowerCase()),
   );
 }
@@ -157,6 +180,7 @@ function languageCatalog() {
 module.exports = {
   languageCatalog,
   languageInstructions,
+  keyboardLanguages,
   languageCode,
   whisperLanguage,
   withoutTrailingPunctuation,

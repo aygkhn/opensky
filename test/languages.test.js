@@ -6,6 +6,7 @@ const { local, validate } = require("../app/commands");
 const {
   languageCatalog,
   languageInstructions,
+  keyboardLanguages,
   languageCode,
   spokenStop,
   whisperLanguage,
@@ -306,6 +307,7 @@ test("Turkish built-in commands stand for whole English ones", () => {
     ["müziği aç", "music"],
     ["resimler klasörünü aç", "pictures"],
     ["lütfen ayarları aç", "settings"],
+    ["Ayarlara aç", "settings"],
   ])
     assert.deepEqual(run(text), { action: "open", text: name }, text);
   for (const [turkish, english] of [
@@ -323,8 +325,34 @@ test("Turkish built-in commands stand for whole English ones", () => {
 });
 
 test("Turkish stops listening only as a whole command", () => {
-  for (const text of ["Dur.", "durdur", "Dinlemeyi durdur"])
+  for (const text of [
+    "Dur.",
+    "Dur dur.",
+    "Dur, dur!",
+    "durdur",
+    "Tamam, dur.",
+    "Dinlemeyi durdur",
+    "İptal.",
+    "İptal et",
+    "iptal",
+    "Vazgeç",
+  ])
     assert(spokenStop(text), text);
-  for (const text of ["durma", "burada dur ve bekle"])
+  for (const text of [
+    "durma",
+    "burada dur ve bekle",
+    "siparişi iptal et",
+    "Duru",
+  ])
     assert(!spokenStop(text), text);
+});
+
+test("a keyboard layout says which language someone may speak", () => {
+  assert.deepEqual(keyboardLanguages("[('xkb', 'tr')]"), ["tr"]);
+  assert.deepEqual(
+    keyboardLanguages("[('xkb', 'us'), ('xkb', 'tr+f'), ('xkb', 'cz')]"),
+    ["tr", "cs"],
+  );
+  for (const nothing of ["[('xkb', 'us')]", "[('ibus', 'mozc-jp')]", "", null])
+    assert.deepEqual(keyboardLanguages(nothing), []);
 });

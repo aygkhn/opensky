@@ -900,6 +900,7 @@ Settings open inside the bar, one page at a time. If you move the bar to a short
 | **Show Opensky in** | Menu bar or tray, Dock or taskbar, or both | Both |
 | **Open at login** | Whether it starts with your computer | Off |
 | **More → What you can say** | Nothing. It’s a list to try | |
+| **More → App language** | The language of menus, setup and settings, from the next time Opensky opens | Your system’s |
 | **More → Instructions** | Up to 3,000 characters that go with every request | Empty |
 | **More → Screen to share until you quit** | Which display Opensky sees, marks and records on Mac, Windows or X11 with multiple displays | The screen I’m using |
 | **More → One window only** | Limit typed requests to one window on Mac, Windows or X11. Open the bar with the shortcut from that window and type `use this window` | Off |
@@ -1065,7 +1066,7 @@ There are four different things here, and it helps to keep them apart.
 
 | What | Languages |
 | --- | --- |
-| The app itself: menus, setup, settings | English, Korean, Turkish, Simplified Chinese and Traditional Chinese. It follows your system, and uses English for the rest |
+| The app itself: menus, setup, settings | English, Korean, Turkish, Simplified Chinese and Traditional Chinese. It follows your system or **Settings → More → App language**, and uses English for the rest |
 | Built-in commands | Full in English, more in Chinese and Turkish, and [the most common phrases](app/phrases.json) in many others |
 | What you say and what the AI answers | **Settings → Voice → Language**, or automatic. It depends on the speech program and your AI |
 | The guides | The README in [74 languages](docs/languages/README.md) |

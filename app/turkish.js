@@ -44,6 +44,8 @@ const names = {
 };
 const endings = [
   /'?[yn]?[ıiuü]$/u,
+  // Speech often hears “ayarlara aç” for “ayarları aç”.
+  /'?[yn]?[ae]$/u,
   /(?:ım|im|um|üm)[ıiuü]$/u,
   / klasörünü$/u,
   / uygulamasını$/u,
