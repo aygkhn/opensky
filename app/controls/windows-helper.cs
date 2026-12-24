@@ -116,6 +116,8 @@ public sealed class ActiveWindow {
     cache.Add(AutomationElement.IsEnabledProperty);
     cache.Add(AutomationElement.BoundingRectangleProperty);
     cache.Add(AutomationElement.IsTogglePatternAvailableProperty);
+    cache.Add(AutomationElement.IsSelectionItemPatternAvailableProperty);
+    cache.Add(AutomationElement.NativeWindowHandleProperty);
   }
 
   public bool Active() {
@@ -166,7 +168,13 @@ public sealed class ActiveWindow {
     var type = info.ControlType;
     return info.ProcessId > 0 && info.ProcessId != self && info.IsEnabled && !info.IsPassword && !info.IsOffscreen &&
       type != ControlType.Edit && type != ControlType.ComboBox && type != ControlType.Spinner &&
-      type != ControlType.Window;
+      (type != ControlType.Window || Inner(info.NativeWindowHandle));
+  }
+
+  // Settings, Calculator and other Store apps draw everything in a window inside
+  // of the one in front. A dialog has its own, and is only read once it's in front.
+  bool Inner(int native) {
+    return native == 0 || GetAncestor(new IntPtr(native), 2 /* GA_ROOT */) == handle;
   }
 
   static string Role(ControlType type) {
@@ -176,6 +184,7 @@ public sealed class ActiveWindow {
     if (type == ControlType.TabItem) return "tab";
     if (type == ControlType.RadioButton) return "radio";
     if (type == ControlType.MenuItem) return "menuitem";
+    if (type == ControlType.ListItem || type == ControlType.TreeItem) return "listitem";
     return null;
   }
 
@@ -218,6 +227,10 @@ public sealed class ActiveWindow {
     string role = Role(info.ControlType);
     var box = info.BoundingRectangle;
     if (role == null || box.IsEmpty || box.Width < 1 || box.Height < 1) return null;
+    // A bullet point on a web page is a list item too, but there's nothing to choose.
+    if (role == "listitem" &&
+        !(bool)element.GetCachedPropertyValue(AutomationElement.IsSelectionItemPatternAvailableProperty))
+      return null;
     int x = checked((int)Math.Floor(box.X + box.Width / 2));
     int y = checked((int)Math.Floor(box.Y + box.Height / 2));
     var hit = Hit(x, y, element);

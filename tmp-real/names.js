@@ -11,6 +11,7 @@ async function look(title) {
   for (let i = 0; i < 3; i++) { const t = Date.now(); const view = await adapter.snapshot({}); const ms = Date.now() - t;
     const items = view ? controlMap(view, { x: 0, y: 0, width: w || 1920, height: h || 1080 }) : []; const text = hints(items); const rows = text ? JSON.parse(text.slice(text.indexOf("[["))) : [];
     console.log("OPENSKY", ms, "ms, read", view?.controls?.length ?? null, "truncated", !!view?.truncated, "on screen", items.length, "sent", rows.length); if (i === 2) console.log("SENT", JSON.stringify(rows.map(([r, n]) => r + ":" + n)).slice(0, 5000)); }
+  const view = await adapter.snapshot({}); let same = 0, tried = 0; const bad = []; for (const control of (view?.controls ?? []).slice(0, 30)) { tried++; const r = await adapter.matches({ window: view.window, control }); if (r === true) same++; else bad.push(control.role + ":" + control.name + "=" + r); } console.log("MATCH", same + "/" + tried, bad.slice(0, 8).join("; "));
   const all = dump_(); const kinds = {}; for (const l of all.slice(1)) { const [, k] = l.split("|"); kinds[k] = (kinds[k] || 0) + 1; }
   console.log(all[0], "KINDS", JSON.stringify(kinds)); console.log(all.slice(1).filter((l) => /\|(ListItem|TreeItem|DataItem|Button|SplitButton|TabItem|Hyperlink|MenuItem|CheckBox|RadioButton|Custom|Group|HeaderItem|Edit|ComboBox)\|[^|]/.test(l)).slice(0, 140).join("\n"));
 }
@@ -24,6 +25,11 @@ const dump_ = () => ps(dump).trim().split(/\r?\n/);
   http.createServer((q, r) => { r.setHeader("content-type", "text/html"); r.end(page); }).listen(8099);
   const chrome = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"].find(fs.existsSync);
   spawn(chrome, ["--no-first-run", "--no-default-browser-check", "--start-maximized", "--user-data-dir=" + path.resolve("chrome-data"), "http://127.0.0.1:8099/"], { stdio: "ignore", detached: true }); await wait(10000); console.log("front", front("Shop page")); await wait(1500); await look("chrome");
+  ps("Stop-Process -Name chrome -Force"); await wait(1500);
   exec("start notepad"); await wait(4000); front("Notepad"); await wait(800); await look("notepad"); exec("start explorer C:\\Windows"); await wait(4000); front("Windows"); await wait(800); await look("explorer");
+  const calc = ps("(Start-Process calc -PassThru).Id"); await wait(6000); front("Calculator"); await wait(800); await look("calculator"); ps("Stop-Process -Name CalculatorApp,Calculator,win32calc -Force -ErrorAction SilentlyContinue");
+  // A window in a window, a list, a dialog that belongs to it, and the same names twice.
+  const form = `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $m=New-Object Windows.Forms.Form; $m.Text='Outer sample'; $m.IsMdiContainer=$true; $m.Width=700; $m.Height=500; $m.TopMost=$true; $c=New-Object Windows.Forms.Form; $c.MdiParent=$m; $c.Text='Inner sample'; $b=New-Object Windows.Forms.Button; $b.Text='Inside button'; $b.Top=10; $b.Left=10; $b.Width=120; $c.Controls.Add($b); $l=New-Object Windows.Forms.ListBox; $l.Top=50; $l.Left=10; [void]$l.Items.Add('First entry'); [void]$l.Items.Add('Second entry'); $c.Controls.Add($l); $c.Show(); if($env:DIALOG){ $t=New-Object Windows.Forms.Timer; $t.Interval=1500; $t.add_Tick({ $t.Stop(); [void][Windows.Forms.MessageBox]::Show($m,'Really?','Question','YesNo') }); $t.Start() }; [void]$m.ShowDialog()`;
+  for (const DIALOG of ["", "1"]) { fs.writeFileSync("form.ps1", form); const f = spawn("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "form.ps1"], { stdio: "ignore", env: { ...process.env, DIALOG } }); await wait(7000); front(DIALOG ? "Question" : "Outer sample"); await wait(800); await look(DIALOG ? "dialog" : "inner"); f.kill(); await wait(1000); }
   process.exit(0);
 })().catch((e) => { console.log("FAILED", e.stack); process.exit(1); });
