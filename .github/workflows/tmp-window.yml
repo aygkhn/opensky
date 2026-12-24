@@ -1,0 +1,23 @@
+name: One window test (temporary)
+on: { push: { branches: [test/real-app-window] } }
+permissions: { contents: read }
+jobs:
+  window:
+    strategy: { fail-fast: false, matrix: { app: ["0.9.14", source], os: [windows-latest, windows-2022] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: npm ci --ignore-scripts && node node_modules/electron/install.js && node scripts/windows-helper.js
+        shell: bash
+      - shell: bash
+        env: { V: "${{ matrix.app }}" }
+        run: |
+          if [ "$V" != source ]; then curl -fsSL "https://github.com/saadkamal/opensky/releases/download/v$V/Opensky-$V-win-x64.zip" -o a.zip; mkdir -p "$RUNNER_TEMP/o"; powershell -c "Expand-Archive a.zip -DestinationPath '$(cygpath -w "$RUNNER_TEMP/o")'"; export EXE="$(cygpath -w "$RUNNER_TEMP/o/Opensky.exe")"; fi
+          node tmp-real/window.js .
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: "window-${{ matrix.app }}-${{ matrix.os }}", path: "shots*", retention-days: 1 }
