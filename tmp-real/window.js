@@ -25,17 +25,18 @@ const helpers = () => { try { return execFileSync("tasklist", ["/FI", "IMAGENAME
   const app = spawn(exe || electron, [...(exe ? [] : [dir]), "--user-data-dir=" + data, "--remote-debugging-port=9333"], { stdio: "ignore", cwd: exe ? path.dirname(exe) : dir });
   const bar = await page(9333, "bar.html"); await wait(4000); console.log("app", exe || "source", await bar("prefs.version"));
   // The start opens the bar over the target. Closing it gives the keyboard back.
-  const visible = () => bar("document.visibilityState"), hide = async () => { await bar("sky.send('hide')"); await wait(400); };
+  await bar('window.__ends=[];sky.on("ui",(name,data)=>name==="end"&&__ends.push(data?.text||data?.kind));1');
+  const hide = async () => { await bar("sky.send('hide')"); await wait(400); };
   const front = async () => { await t("window.focus();1"); return t("document.hasFocus()"); };
   console.log("turn on:", await bar('sky.invoke("set","oneWindow",true).then((p)=>p.oneWindow,(e)=>e.message)'), "helpers", win && helpers()); await wait(1000);
   const select = async (name, pause) => {
     await bar('closeSheet?.();closeSettings?.();hint="";1'); await hide(); if (win) ps.stdin.write(`(New-Object -ComObject WScript.Shell).AppActivate("Target")\n`); else execFileSync("xdotool", ["search", "--name", "^Target$", "windowactivate"]); await wait(700); const had = await front();
     const t0 = Date.now(); shortcut(); let opened = 0; while (Date.now() - t0 < 15000) { await wait(50); if (await bar("document.hasFocus()")) { opened = Date.now() - t0; break; } }
-    await bar('hint="";1'); await wait(pause); await bar(`input.focus();input.value="use this window";$("command").requestSubmit();1`);
-    let last = ""; const t1 = Date.now(); while (Date.now() - t1 < 12000) { await wait(100); last = await bar(`JSON.stringify([mode,$("sheet").hidden?"":$("sheet").innerText.slice(0,160),document.body.innerText.slice(0,200)])`); if (/Using this window only|Focus the window/.test(last)) break; }
+    await wait(pause); await bar("__ends.length=0;1"); await bar(`input.focus();input.value="use this window";$("command").requestSubmit();1`);
+    let last = ""; const t1 = Date.now(); while (Date.now() - t1 < 12000) { await wait(100); last = await bar("JSON.stringify(__ends)"); if (/Using this window only|Focus the window/.test(last)) break; }
     say(/Using this window only/.test(last), name, JSON.stringify({ targetHadFocus: had, barAfter: opened, answerAfter: Date.now() - t1, helpers: win && helpers(), last: last.slice(0, 220) })); return /Using this window only/.test(last);
   };
-  const ask = async (name) => { plan = [[{ action: "type", text: "Aiko" }]]; await t("reset();document.getElementById('a').focus();1"); await wait(500); await bar(`closeSheet?.();show("idle");input.focus();input.value="Type my name";$("command").requestSubmit();1`); let last = ""; const t1 = Date.now(); while (Date.now() - t1 < 15000) { await wait(150); last = await bar(`JSON.stringify([mode,$("sheet").hidden?"":$("sheet").innerText.slice(0,160)])`); if (Date.now() - t1 > 1500 && /^\["(done|idle|paused|reply|note)/.test(last)) break; } const v = await t("$('a').value"); say(v === "Aiko", name, JSON.stringify({ v, last, took: Date.now() - t1 })); };
+  const ask = async (name) => { plan = [[{ action: "type", text: "Aiko" }]]; await t("reset();document.getElementById('a').focus();1"); await wait(500); await bar(`closeSheet?.();show("idle");input.focus();input.value="Please put Aiko in the name box";$("command").requestSubmit();1`); let last = ""; const t1 = Date.now(); while (Date.now() - t1 < 15000) { await wait(150); last = await bar(`JSON.stringify([mode,$("sheet").hidden?"":$("sheet").innerText.slice(0,160)])`); if (Date.now() - t1 > 1500 && /^\["(done|idle|paused|reply|note)/.test(last)) break; } const v = await t("$('a').value"); say(v === "Aiko", name, JSON.stringify({ v, last, took: Date.now() - t1 })); };
   if (await select("first time, typed at once", 0)) await ask("a request in the pinned window");
   for (let i = 0; i < 3; i++) await select("again " + i, 0);
   for (let i = 0; i < 3; i++) await select("after looking at the bar for 4 s " + i, 4000);

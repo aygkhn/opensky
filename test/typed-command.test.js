@@ -1055,6 +1055,7 @@ test("Windows starts its helper again to choose and check one window", async (t)
   const frame = { x: 0, y: 0, width: 600, height: 480 };
   const helpers = [];
   let answers = true;
+  let front = 942n;
   const keys = createKeys(() => {
     const child = Object.assign(new EventEmitter(), { exitCode: null });
     child.stdin = new PassThrough();
@@ -1080,7 +1081,7 @@ test("Windows starts its helper again to choose and check one window", async (t)
         assert.fail("no model");
       }
     },
-    { active: () => 942n, monitorPixels: assert.fail },
+    { active: () => front, monitorPixels: assert.fail },
     () => ({ x: 0, y: 0 }),
     {
       platform: "win32",
@@ -1104,6 +1105,29 @@ test("Windows starts its helper again to choose and check one window", async (t)
     assert.equal(submit.bar.selection().token, token);
     assert.equal(running(), 1);
   }
+  // Another window came to the front while the helper was starting.
+  submit.stop();
+  let opening = submit.bar.showFromShortcut();
+  await Promise.resolve();
+  front = 943n;
+  await opening;
+  front = 942n;
+  await submit({}, "use this window");
+  assert.match(submit.last().text, /^Focus the window/);
+  assert.equal(submit.bar.selection(), null);
+
+  // Pressing the shortcut twice while it starts still chooses that window.
+  submit.stop();
+  let shown = 0;
+  submit.bar.focus = () => shown++;
+  submit.bar.isFocused = () => shown > 0;
+  opening = [submit.bar.showFromShortcut(), submit.bar.showFromShortcut()];
+  await Promise.all(opening);
+  assert.equal(shown, 1);
+  submit.bar.isFocused = () => false;
+  await submit({}, "use this window");
+  assert.equal(submit.last().text, "Using this window only.");
+
   // It left by itself, and the next picture still comes from that window.
   keys.dispose();
   assert.equal(running(), 0);
@@ -1115,7 +1139,7 @@ test("Windows starts its helper again to choose and check one window", async (t)
   submit.stop();
   assert.equal(running(), 0);
   answers = false;
-  const opening = submit.bar.showFromShortcut();
+  opening = submit.bar.showFromShortcut();
   await tick();
   assert.equal(running(), 1);
   submit.stop();

@@ -1441,13 +1441,15 @@ async function show({ listen = true } = {}) {
     if (windowOnly.active && windowSupported && !busy) {
       const token = epoch;
       // On Windows the UI Automation token includes process start time.
-      // A recycled handle alone cannot authorize a new selection.
+      // A recycled handle alone cannot authorize a new selection, and neither
+      // can a window that came to the front in the meantime.
       const intended = await (
         windows
-          ? focusedWindow().then((focus) => focus?.window)
+          ? foregroundWindow().then((window) => window?.token)
           : identifyWindow()
       ).catch(() => null);
-      if (bar.isDestroyed() || token !== epoch) return;
+      // They may have pressed the shortcut again, and the bar is already open.
+      if (bar.isDestroyed() || token !== epoch || bar.isFocused()) return;
       candidate = intended;
     }
     if (waylandOnly) {
