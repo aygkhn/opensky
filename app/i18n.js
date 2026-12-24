@@ -2758,15 +2758,913 @@ const traditionalChinese = {
     "請從已安裝的 Ollama 模型中選擇能看懂螢幕內容的模型。",
 };
 
+const turkish = {
+  "Paused · Open the app in Wayland mode to type.":
+    "Duraklatıldı · Yazmak için uygulamayı Wayland modunda aç.",
+  "Opensky checks one picture of your screen on this computer, then discards it.":
+    "Opensky ekranının tek bir görüntüsünü bu bilgisayarda kontrol eder, sonra siler.",
+  "Check screen": "Ekranı kontrol et",
+  "Replace text in “{name}”?": "“{name}” içindeki metin değiştirilsin mi?",
+  "Choose an option for “{name}”?": "“{name}” için bir seçenek seçilsin mi?",
+  "Inside “{scope}”.": "“{scope}” içinde.",
+  "Opensky couldn’t confirm the change. Check the page before continuing.":
+    "Opensky değişikliği doğrulayamadı. Devam etmeden önce sayfayı kontrol et.",
+  "Open a site first. Type “open browser” followed by its https:// address.":
+    "Önce bir site aç. “open browser” yazıp ardından https:// adresini gir.",
+  "Keep one matching control in view and check its name.":
+    "Eşleşen tek bir denetim görünür kalsın ve adını kontrol et.",
+  "The page changed. Check the control and try again.":
+    "Sayfa değişti. Denetimi kontrol edip tekrar dene.",
+  "Check the browser command. Use one site and one visible control.":
+    "Tarayıcı komutunu kontrol et. Tek bir site ve görünür tek bir denetim kullan.",
+  "Couldn’t open this page. Check the site’s final https:// address.":
+    "Bu sayfa açılamadı. Sitenin son https:// adresini kontrol et.",
+  "Learning · {count}/8": "Öğreniyor · {count}/8",
+  "Saved {workflow}": "{workflow} kaydedildi",
+  "Edit workflow…": "İş akışını düzenle…",
+  "Draft discarded. Use up to eight supported steps.":
+    "Taslak silindi. En fazla sekiz desteklenen adım kullan.",
+  "Type workflow learning commands in the bar.":
+    "İş akışı öğrenme komutlarını çubuğa yaz.",
+  "Workflow draft discarded.": "İş akışı taslağı silindi.",
+  "That name is taken. Change it or press Escape to discard the draft.":
+    "Bu ad kullanılıyor. Değiştir ya da taslağı silmek için Escape tuşuna bas.",
+  "Couldn’t save the workflow. Check that Opensky can write to its data folder.":
+    "İş akışı kaydedilemedi. Opensky’nin veri klasörüne yazabildiğini kontrol et.",
+  "Check the name and steps. Use {{text}} for typing. Escape discards the draft.":
+    "Adı ve adımları kontrol et. Yazılacak metin için {{text}} kullan. Escape taslağı siler.",
+  "Type commands, then “review workflow”. Text and clicks become placeholders. Escape discards the draft.":
+    "Komutları yaz, sonra “review workflow” yaz. Metinler ve tıklamalar yer tutucuya dönüşür. Escape taslağı siler.",
+  "Other requests can share your screen with {service}.":
+    "Diğer istekler ekranını {service} ile paylaşabilir.",
+  "Try a command like “scroll down” first.":
+    "Önce “aşağı kaydır” gibi bir komut dene.",
+  "Edit the command above. Enter saves it. Escape discards it.":
+    "Yukarıdaki komutu düzenle. Enter kaydeder. Escape siler.",
+  "Type “review workflow” or “cancel workflow” first.":
+    "Önce “review workflow” ya da “cancel workflow” yaz.",
+  "Type “learn workflow” followed by a short name.":
+    "“learn workflow” yazıp ardından kısa bir ad gir.",
+  "Type browser commands in the bar.": "Tarayıcı komutlarını çubuğa yaz.",
+  Cancelled: "İptal edildi",
+  "Paused · Waiting for a new screen.": "Duraklatıldı · Yeni ekran bekleniyor.",
+  "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.":
+    "Opensky ilk kısmı yaptı ama bittiğinden emin değil. Ekranı kontrol et, sonra bir sonraki adımı iste.",
+  "Your voice and the screen with the active window go to {service} until you stop.":
+    "Sen durdurana kadar sesin ve etkin pencerenin bulunduğu ekran şuraya gider: {service}.",
+  "Your voice and the screen with the active window go to {service} until you stop. This can cost money.":
+    "Sen durdurana kadar sesin ve etkin pencerenin bulunduğu ekran şuraya gider: {service}. Bu ücretli olabilir.",
+  "Your voice and screen go to {service} until you stop. This can cost money.":
+    "Sen durdurana kadar sesin ve ekranın şuraya gider: {service}. Bu ücretli olabilir.",
+  "Encrypted on {computer}. Only ever sent to Google. On its free plan, Google may use what you send to improve its products.":
+    "{computer} üzerinde şifreli. Yalnızca Google’a gönderilir. Ücretsiz planda Google, gönderdiklerini ürünlerini geliştirmek için kullanabilir.",
+  "Checking for updates…": "Güncellemeler denetleniyor…",
+  "Opensky is up to date": "Opensky güncel",
+  "You’re running {version}. No newer compatible download is available.":
+    "Kullandığın sürüm {version}. Daha yeni uyumlu bir indirme yok.",
+  "Opensky {version} is available": "Opensky {version} çıktı",
+  "Current version {version}. Download the update now? You’ll choose when to restart.":
+    "Geçerli sürüm {version}. Güncelleme şimdi indirilsin mi? Ne zaman yeniden başlatılacağını sen seçersin.",
+  "Current version {version}. Open the release page to update this installation manually.":
+    "Geçerli sürüm {version}. Bu kurulumu elle güncellemek için sürüm sayfasını aç.",
+  "Update downloaded": "Güncelleme indirildi",
+  "Stop what Opensky is doing, then check for updates again to restart.":
+    "Opensky’nin yaptığı işi durdur, sonra yeniden başlatmak için güncellemeleri tekrar denetle.",
+  "Opensky {version} is ready": "Opensky {version} hazır",
+  "A session is active": "Bir oturum açık",
+  "Stop the session before restarting.":
+    "Yeniden başlatmadan önce oturumu durdur.",
+  "Couldn’t complete the update": "Güncelleme tamamlanamadı",
+  "Check your connection or download a release from GitHub.":
+    "Bağlantını kontrol et ya da GitHub’dan bir sürüm indir.",
+  "Download update": "Güncellemeyi indir",
+  "View release": "Sürümü gör",
+  "View releases": "Sürümleri gör",
+  "ChatGPT isn’t connected yet": "ChatGPT henüz bağlı değil",
+  "Nothing has changed. You can try again or choose another way.":
+    "Hiçbir şey değişmedi. Tekrar deneyebilir ya da başka bir yol seçebilirsin.",
+  "Sign in": "Oturum aç",
+  "Choose another way": "Başka bir yol seç",
+  "Add the ChatGPT connector": "ChatGPT bağlayıcısını ekle",
+  "A small helper from OpenAI": "OpenAI’dan küçük bir yardımcı",
+  "Opens in your browser": "Tarayıcında açılır",
+  "Pick the best model on your plan": "Planındaki en iyi modeli seç",
+  "Needs to see the screen and answer quickly":
+    "Ekranı görmesi ve hızlı yanıt vermesi gerekir",
+  "Connecting ChatGPT": "ChatGPT bağlanıyor",
+  "Opensky handles each of these for you.":
+    "Bunların hepsini Opensky senin için yapar.",
+  "{done} of {total} MB": "{done} / {total} MB",
+  "{done} of {total} GB": "{done} / {total} GB",
+  Added: "Eklendi",
+  "ChatGPT is connected": "ChatGPT bağlandı",
+  "Opensky picked {model}. You can change it in Settings.":
+    "Opensky {model} modelini seçti. Ayarlar’dan değiştirebilirsin.",
+  "Enough memory": "Yeterli bellek",
+  "Enough storage": "Yeterli depolama",
+  "Good at questions and simple steps. ChatGPT does better at longer tasks.":
+    "Sorularda ve basit adımlarda iyidir. Uzun görevlerde ChatGPT daha iyidir.",
+  Download: "İndir",
+  "Private on {computer}": "{computer} üzerinde gizli",
+  "Your screen and voice stay here. Works offline once downloaded.":
+    "Ekranın ve sesin burada kalır. İndirildikten sonra çevrimdışı çalışır.",
+  "Needs {size} GB": "{size} GB gerekir",
+  "Needs {size} GB free": "{size} GB boş alan gerekir",
+  "Free {size} GB, then check again":
+    "{size} GB yer aç, sonra tekrar kontrol et",
+  "{size} GB free": "{size} GB boş",
+  "Continue while it downloads": "İnerken devam et",
+  Checking: "Kontrol ediliyor",
+  "The download stopped. What’s here is kept. Check your internet connection, then carry on.":
+    "İndirme durdu. İnen kısım duruyor. İnternet bağlantını kontrol et, sonra devam et.",
+  "Check again": "Tekrar kontrol et",
+  Resume: "Sürdür",
+  "This needs the Opensky app for macOS or Windows. Connect Ollama or another server instead.":
+    "Bunun için macOS ya da Windows için Opensky uygulaması gerekir. Onun yerine Ollama’yı ya da başka bir sunucuyu bağla.",
+  "This model needs more memory than {computer} has. ChatGPT or an API key works well here.":
+    "Bu model, {computer} üzerindekinden fazla bellek ister. Burada ChatGPT ya da bir API anahtarı iyi çalışır.",
+  "Paste a key": "Anahtar yapıştır",
+  "Checking…": "Kontrol ediliyor…",
+  "Not accepted": "Kabul edilmedi",
+  "Encrypted on {computer}. Only ever sent to {service}, never to Opensky.":
+    "{computer} üzerinde şifreli. Yalnızca {service} hizmetine gönderilir, Opensky’ye asla.",
+  "Encrypted on {computer}. Only ever sent to the service it belongs to.":
+    "{computer} üzerinde şifreli. Yalnızca ait olduğu hizmete gönderilir.",
+  "A few services use keys like this. Which one is yours from?":
+    "Birkaç hizmet böyle anahtarlar kullanır. Seninki hangisinden?",
+  "Opensky doesn’t recognize this key. It works with keys from":
+    "Opensky bu anahtarı tanımadı. Şunların anahtarlarıyla çalışır:",
+  "Works with keys from these. Choose one to get a key.":
+    "Şunların anahtarlarıyla çalışır. Anahtar almak için birini seç.",
+  "Paste your API key": "API anahtarını yapıştır",
+  "Opensky works out who it’s from and suggests a model. You’ll find more in Settings.":
+    "Opensky anahtarın kime ait olduğunu bulur ve bir model önerir. Daha fazlası Ayarlar’da.",
+  "Server address": "Sunucu adresi",
+  "Key, only if your server needs one": "Anahtar, yalnızca sunucun istiyorsa",
+  Connect: "Bağlan",
+  "This address isn’t encrypted. Fine at home, but others on a shared network could see what’s sent.":
+    "Bu adres şifreli değil. Evde sorun olmaz ama ortak bir ağda başkaları gönderilenleri görebilir.",
+  "Your screen and requests go only to this address. Voice stays on {computer}.":
+    "Ekranın ve isteklerin yalnızca bu adrese gider. Ses {computer} üzerinde kalır.",
+  Connecting: "Bağlanıyor",
+  Testing: "Sınanıyor",
+  Connected: "Bağlandı",
+  "Can see your screen. Passed a quick test.":
+    "Ekranını görebiliyor. Kısa bir testi geçti.",
+  "Can’t see pictures, so it can’t help on screen.":
+    "Resimleri göremiyor, bu yüzden ekranda yardım edemez.",
+  "Not tested yet.": "Henüz sınanmadı.",
+  "No answer from this address.": "Bu adresten yanıt yok.",
+  "No answer": "Yanıt yok",
+  "Not connected": "Bağlı değil",
+  "Nothing answered there. Check that the server is on, allows connections from other computers, and is on the same network.":
+    "Orada yanıt veren olmadı. Sunucunun açık olduğunu, başka bilgisayarlardan bağlantıya izin verdiğini ve aynı ağda olduğunu kontrol et.",
+  "Anything that speaks the OpenAI API works, like Ollama, LM Studio or vLLM.":
+    "OpenAI API’siyle konuşan her şey çalışır: Ollama, LM Studio ya da vLLM gibi.",
+  "Off. Opensky can explain and point, but can’t click.":
+    "Kapalı. Opensky açıklayıp gösterebilir ama tıklayamaz.",
+  "Off. Opensky can’t find things on your screen.":
+    "Kapalı. Opensky ekranındaki şeyleri bulamaz.",
+  "Continue for now": "Şimdilik devam et",
+  "Open System Settings": "Sistem Ayarları’nı aç",
+  "Choose a screen": "Bir ekran seç",
+  "Screen to share until you quit": "Çıkana kadar paylaşılacak ekran",
+  "Main screen": "Ana ekran",
+  "The screen I’m using": "Kullandığım ekran",
+  "Follows the window you work in": "Çalıştığın pencereyi izler",
+  "Screen {number}": "Ekran {number}",
+  "Choose a screen in Settings → More.":
+    "Ayarlar → Diğer bölümünden bir ekran seç.",
+  "Paused · Click the window on the shared screen, then carry on.":
+    "Duraklatıldı · Paylaşılan ekrandaki pencereye tıkla, sonra devam et.",
+  "Click the window you want to use, then choose Carry on.":
+    "Kullanmak istediğin pencereye tıkla, sonra Devam et’i seç.",
+  "Click the window you want to use on {screen}, then choose Carry on.":
+    "{screen} üzerinde kullanmak istediğin pencereye tıkla, sonra Devam et’i seç.",
+  "Open it from the tray": "Sistem tepsisinden aç",
+  "Open it from the menu bar": "Menü çubuğundan aç",
+  "Other apps already use the usual shortcuts. You can choose your own keys in Settings.":
+    "Alışılmış kısayolları başka uygulamalar kullanıyor. Ayarlar’dan kendi tuşlarını seçebilirsin.",
+  "Call it from anywhere": "Her yerden çağır",
+  "Press {keys} together.": "{keys} tuşlarına birlikte bas.",
+  "Try it for real": "Gerçekten dene",
+  "Press Shift+Tab for {button}.": "{button} için Shift+Tab tuşlarına bas.",
+  "Follow the panel on your desktop.": "Masaüstündeki paneli izle.",
+  "Voice through {service}": "Ses: {service}",
+  "Voice on {computer}": "Ses {computer} üzerinde",
+  "Voice is off.": "Ses kapalı.",
+  "No AI yet.": "Henüz yapay zekâ yok.",
+  "Screen access": "Ekran erişimi",
+  "Screen access is off.": "Ekran erişimi kapalı.",
+  "Opensky is ready": "Opensky hazır",
+  "Press {keys} whenever you need it. It’s also in your menu bar and Dock.":
+    "İstediğinde {keys} tuşlarına bas. Menü çubuğunda ve Dock’ta da bulunur.",
+  "Press {keys} whenever you need it. It’s also in your tray and taskbar.":
+    "İstediğinde {keys} tuşlarına bas. Sistem tepsisinde ve görev çubuğunda da bulunur.",
+  "Open it from the tray whenever you need it.":
+    "İstediğinde sistem tepsisinden aç.",
+  "Open it from the menu bar whenever you need it.":
+    "İstediğinde menü çubuğundan aç.",
+  "Start using Opensky": "Opensky’yi kullanmaya başla",
+  "Voice couldn’t start. You can skip this and type, then try again later.":
+    "Ses başlatılamadı. Bunu atlayıp yazabilir, sonra tekrar deneyebilirsin.",
+  "Heard {words}. Now try {phrase}.":
+    "{words} duyuldu. Şimdi {phrase} demeyi dene.",
+  "It heard you": "Seni duydu",
+  "That happened on {computer}. The sound was never saved or sent.":
+    "Bu {computer} üzerinde oldu. Ses hiç kaydedilmedi ya da gönderilmedi.",
+  "There it is": "İşte orada",
+  "Same keys to hide it. You can pick a different shortcut in Settings.":
+    "Gizlemek için aynı tuşlar. Ayarlar’dan başka bir kısayol seçebilirsin.",
+  "No answer, so Opensky stopped": "Yanıt gelmedi, Opensky durdu",
+  Stopped: "Durduruldu",
+  "Opensky waits 24 seconds, then cancels to be safe.":
+    "Opensky 24 saniye bekler, sonra güvenli olsun diye iptal eder.",
+  "Everything is still as it was, in case you cancelled by accident.":
+    "Yanlışlıkla iptal ettiysen diye her şey olduğu gibi duruyor.",
+  Discard: "Sil",
+  "Ask me again": "Bana tekrar sor",
+  "Did that work?": "İşe yaradı mı?",
+  "Opensky couldn’t confirm the result. It stopped to avoid a second click.":
+    "Opensky sonucu doğrulayamadı. İkinci kez tıklamamak için durdu.",
+  "Look again": "Tekrar bak",
+  "Getting Opensky {version}": "Opensky {version} alınıyor",
+  "It restarts in a few seconds and keeps your settings.":
+    "Birkaç saniye içinde yeniden başlar ve ayarların korunur.",
+  Restart: "Yeniden başlat",
+  "Setup isn’t finished": "Kurulum bitmedi",
+  "Some access is off": "Bazı erişimler kapalı",
+  "Moving the mouse": "Fareyi hareket ettiriyor",
+  Clicking: "Tıklıyor",
+  Typing: "Yazıyor",
+  "Pressing keys": "Tuşlara basıyor",
+  Scrolling: "Kaydırıyor",
+  "Taking a screenshot": "Ekran görüntüsü alıyor",
+  Recording: "Kaydediyor",
+  Thinking: "Düşünüyor",
+  "Checking the result": "Sonucu kontrol ediyor",
+  "Connecting to ChatGPT": "ChatGPT’ye bağlanıyor",
+  "There isn’t enough free space for the ChatGPT connector.":
+    "ChatGPT bağlayıcısı için yeterli boş alan yok.",
+  "The ChatGPT connector didn’t arrive intact, so Opensky threw it away. Try again.":
+    "ChatGPT bağlayıcısı bozuk geldi, Opensky onu sildi. Tekrar dene.",
+  "The ChatGPT connector couldn’t be downloaded. Check your internet connection.":
+    "ChatGPT bağlayıcısı indirilemedi. İnternet bağlantını kontrol et.",
+  "Sign-in timed out. Try again.":
+    "Oturum açma zaman aşımına uğradı. Tekrar dene.",
+  "Sign-in was cancelled.": "Oturum açma iptal edildi.",
+  "Sign-in cancelled.": "Oturum açma iptal edildi.",
+  "Turn on Voice first.": "Önce Ses’i aç.",
+  "That setting couldn’t be changed.": "Bu ayar değiştirilemedi.",
+  "Opensky couldn’t see the screen.": "Opensky ekranı göremedi.",
+  "Opensky couldn’t see the screen. Check screen capture in Windows Settings.":
+    "Opensky ekranı göremedi. Windows Ayarları’nda ekran yakalamayı kontrol et.",
+  "Opensky can’t turn this language into text on this computer yet. Type instead, or choose another language.":
+    "Opensky bu bilgisayarda bu dili henüz yazıya çeviremiyor. Yaz ya da başka bir dil seç.",
+  "Your plan has no model that can see the screen yet.":
+    "Planında ekranı görebilen bir model henüz yok.",
+  "None of its models can see pictures. Load one that can, or type its name.":
+    "Modellerinin hiçbiri resim göremiyor. Görebilen bir model yükle ya da adını yaz.",
+  "Couldn’t reach {service}. Check your internet connection, then try again.":
+    "{service} hizmetine ulaşılamadı. İnternet bağlantını kontrol et, sonra tekrar dene.",
+  "{service} didn’t accept the request. Check your access or try again.":
+    "{service} isteği kabul etmedi. Erişimini kontrol et ya da tekrar dene.",
+  "This key can’t use that model. Choose another one.":
+    "Bu anahtar o modeli kullanamaz. Başka bir model seç.",
+  "This server needs a key, or didn’t accept the one you entered.":
+    "Bu sunucu anahtar istiyor ya da girdiğini kabul etmedi.",
+  "This server didn’t list any models. Load one, or type its name.":
+    "Bu sunucu hiç model listelemedi. Bir model yükle ya da adını yaz.",
+  "Model name, if it isn’t listed": "Listede yoksa model adı",
+  "The server didn’t accept “{name}”. Check the name.":
+    "Sunucu “{name}” modelini kabul etmedi. Adı kontrol et.",
+  "“{name}” didn’t give a usable answer. Check the name, or try another model.":
+    "“{name}” kullanılabilir bir yanıt vermedi. Adı kontrol et ya da başka bir model dene.",
+  "That model name can’t be used.": "Bu model adı kullanılamaz.",
+  "It answers, but may not see pictures.":
+    "Yanıt veriyor ama resimleri göremeyebilir.",
+  "Sees your screen well, and answers quickly.":
+    "Ekranını iyi görür ve hızlı yanıt verir.",
+  "Sees your screen well. Billed separately from ChatGPT.":
+    "Ekranını iyi görür. ChatGPT’den ayrı faturalanır.",
+  "Better at long tasks. Costs more.": "Uzun görevlerde daha iyi. Daha pahalı.",
+  "Hears you directly, so your voice goes to OpenAI.":
+    "Seni doğrudan duyar, bu yüzden sesin OpenAI’a gider.",
+  "Follows along live. Your voice and screen go to Google.":
+    "Canlı izler. Sesin ve ekranın Google’a gider.",
+  "The earlier version. Also hears you directly.":
+    "Önceki sürüm. O da seni doğrudan duyar.",
+  "Your voice stays on this computer.": "Sesin bu bilgisayarda kalır.",
+  "Anthropic’s small, quick model.": "Anthropic’in küçük, hızlı modeli.",
+  "Google’s quick model.": "Google’ın hızlı modeli.",
+  "Your voice and screen go to OpenRouter and Google.":
+    "Sesin ve ekranın OpenRouter’a ve Google’a gider.",
+  "Quick, and sees your screen well.": "Hızlı ve ekranını iyi görür.",
+  "Better at long tasks. Uses more of your plan.":
+    "Uzun görevlerde daha iyi. Planından daha çok harcar.",
+  "The most capable. Uses the most of your plan.":
+    "En yeteneklisi. Planından en çok harcayan.",
+  "Your server": "Kendi sunucun",
+  "On-device AI": "Cihazdaki yapay zekâ",
+  "Use another AI": "Başka bir yapay zekâ kullan",
+  "Opensky can’t hear you": "Opensky seni duyamıyor",
+  "Check that the microphone is on and that Opensky may use it. You can still type.":
+    "Mikrofonun açık olduğunu ve Opensky’nin kullanabildiğini kontrol et. Yine de yazabilirsin.",
+  "Opensky isn’t allowed to click": "Opensky’nin tıklama izni yok",
+  "Turn on “Click and type” and Opensky will finish this for you.":
+    "“Tıkla ve yaz” iznini aç, Opensky bunu senin için bitirsin.",
+  "Windows blocked this step": "Windows bu adımı engelledi",
+  "This can happen in apps running as administrator. Check the result and finish this step before you carry on.":
+    "Bu, yönetici olarak çalışan uygulamalarda olabilir. Devam etmeden önce sonucu kontrol et ve bu adımı bitir.",
+  "ChatGPT needs you to sign in": "ChatGPT oturum açmanı istiyor",
+  "Sign in to carry on. Your settings are still here.":
+    "Devam etmek için oturum aç. Ayarların duruyor.",
+  "You’ve reached your {service} limit": "{service} sınırına ulaştın",
+  "It comes back when your plan resets. Quick commands still work.":
+    "Planın yenilenince geri gelir. Hızlı komutlar çalışmaya devam eder.",
+  "Check your credit with {service}, or try again soon. Quick commands still work.":
+    "{service} bakiyeni kontrol et ya da az sonra tekrar dene. Hızlı komutlar çalışmaya devam eder.",
+  "{service} didn’t accept your key": "{service} anahtarını kabul etmedi",
+  "It may have been deleted or replaced. Paste a new one to carry on.":
+    "Silinmiş ya da değiştirilmiş olabilir. Devam etmek için yenisini yapıştır.",
+  "Paste a new key": "Yeni anahtar yapıştır",
+  "Can’t reach {service}": "{service} hizmetine ulaşılamıyor",
+  "Check your internet connection. Quick commands like “Scroll down” still work.":
+    "İnternet bağlantını kontrol et. “Aşağı kaydır” gibi hızlı komutlar çalışmaya devam eder.",
+  "Your server isn’t answering": "Sunucun yanıt vermiyor",
+  "Check that {service} is open on {computer}.":
+    "{service} uygulamasının {computer} üzerinde açık olduğunu kontrol et.",
+  "Check that it’s on and on the same network as {computer}.":
+    "Açık olduğunu ve {computer} ile aynı ağda olduğunu kontrol et.",
+  "The model isn’t here yet": "Model henüz burada değil",
+  "The download needs to finish first. Quick commands already work.":
+    "Önce indirmenin bitmesi gerekiyor. Hızlı komutlar şimdiden çalışır.",
+  "Open the download": "İndirmeyi aç",
+  "The model on {computer} stopped": "{computer} üzerindeki model durdu",
+  "Closing other large apps can help. Quick commands still work.":
+    "Diğer büyük uygulamaları kapatmak işe yarayabilir. Hızlı komutlar çalışmaya devam eder.",
+  "Not sent": "Gönderilmedi",
+  "Not paid": "Ödenmedi",
+  "Nothing deleted": "Hiçbir şey silinmedi",
+  "Nothing moved": "Hiçbir şey taşınmadı",
+  "Not recorded": "Kaydedilmedi",
+  "Not run": "Çalıştırılmadı",
+  "“Turn on dark mode”": "“Karanlık modu aç”",
+  "Turn on dark mode": "Karanlık modu aç",
+  "Dark mode is on": "Karanlık mod açık",
+  "Changes a setting without the hunt.": "Bir ayarı aramadan değiştirir.",
+  "“Where do I turn on captions?”": "“Altyazıları nereden açarım?”",
+  "Points to it on your screen.": "Ekranında yerini gösterir.",
+  "“Where did I go over budget?”": "“Bütçeyi nerede aştım?”",
+  "Where did I go over budget?": "Bütçeyi nerede aştım?",
+  "Groceries and eating out": "Market ve dışarıda yemek",
+  "Reads the sheet in front of you and explains it.":
+    "Önündeki tabloyu okuyup açıklar.",
+  "“Put my screenshots in a folder”": "“Ekran görüntülerimi bir klasöre koy”",
+  "Put my screenshots in a folder": "Ekran görüntülerimi bir klasöre koy",
+  "Moved 9 screenshots": "9 ekran görüntüsü taşındı",
+  "Tidies up, and checks before it moves anything.":
+    "Ortalığı toplar, bir şeyi taşımadan önce sorar.",
+  "“Fill in this form from the PDF”": "“Bu formu PDF’e göre doldur”",
+  "Copies details from one window to another.":
+    "Bilgileri bir pencereden diğerine kopyalar.",
+  "“What does this error mean?”": "“Bu hata ne demek?”",
+  "Tells you in plain words, and what to do next.":
+    "Sade bir dille anlatır ve ne yapacağını söyler.",
+  "You’re in control": "Kontrol sende",
+  "Say or press Stop at any time to end what Opensky is doing.":
+    "Opensky’nin yaptığını bitirmek için istediğin an Dur de ya da Durdur’a bas.",
+  "Some access is still off": "Bazı erişimler hâlâ kapalı",
+  "You can turn it on now, or carry on and do it later.":
+    "Şimdi açabilir ya da devam edip sonra yapabilirsin.",
+  "Let Opensky help on screen": "Opensky’nin ekranda yardım etmesine izin ver",
+  "macOS asks you to allow two things. Drag Opensky into each list and you’re done.":
+    "macOS iki şeye izin vermeni ister. Opensky’yi her iki listeye sürükle, hepsi bu.",
+  "Your desktop asks once. Pick a screen, turn on remote interaction, then press Share.":
+    "Masaüstün bir kez sorar. Bir ekran seç, uzaktan etkileşimi aç, sonra Paylaş’a bas.",
+  "This one happens on your real computer, and it’s easy to undo.":
+    "Bu, gerçek bilgisayarında olur ve geri alması kolaydır.",
+  "Ask to switch it back whenever you like.":
+    "İstediğin zaman geri değiştirmesini iste.",
+  "How do I make text bigger?": "Yazıyı nasıl büyütürüm?",
+  "Ask how, and it shows you where to click.":
+    "Nasıl yapılacağını sor, nereye tıklayacağını göstersin.",
+  "Click it yourself, or ask Opensky to do it.":
+    "Kendin tıkla ya da Opensky’den yapmasını iste.",
+  "Before it moves, sends or buys anything, it checks with you.":
+    "Bir şeyi taşımadan, göndermeden ya da satın almadan önce sana sorar.",
+  "That’s all it takes": "Hepsi bu kadar",
+  "Opensky always asks before a step like that.":
+    "Opensky böyle bir adımdan önce her zaman sorar.",
+  "Menu bar": "Menü çubuğu",
+  Dock: "Dock",
+  Tray: "Sistem tepsisi",
+  Taskbar: "Görev çubuğu",
+  "Any page": "Herhangi bir sayfa",
+  "Any app": "Herhangi bir uygulama",
+  "Any keys": "Herhangi bir tuş",
+  "Where you’re typing": "Yazdığın yer",
+  "Then “Click 6”": "Sonra “Click 6”",
+  "To the clipboard": "Panoya",
+  "Seconds of video": "Saniye video",
+  "The local model isn’t part of this version of Opensky.":
+    "Yerel model Opensky’nin bu sürümünde yok.",
+  "I couldn’t locate that control.": "Bu denetimi bulamadım.",
+  "Ask a follow-up…": "Devam sorusu sor…",
+  Send: "Gönder",
+  "That didn’t work": "İşe yaramadı",
+  OK: "Tamam",
+  "Recording, {now} of {total}": "Kaydediliyor, {now} / {total}",
+  Answering: "Yanıtlıyor",
+  "Press + below the list, then choose Opensky. Finder shows where it is.":
+    "Listenin altındaki + düğmesine bas, sonra Opensky’yi seç. Finder yerini gösterir.",
+  "Drag Opensky into the list": "Opensky’yi listeye sürükle",
+  "This turns on “Click and type”. Your Mac may ask for Touch ID.":
+    "Bu, “Tıkla ve yaz” iznini açar. Mac’in Touch ID isteyebilir.",
+  "This turns on “See your screen”. If your Mac offers “Quit & Reopen”, choose it.":
+    "Bu, “Ekranını gör” iznini açar. Mac’in “Çık ve Yeniden Aç” seçeneğini sunarsa onu seç.",
+  "Not now": "Şimdi değil",
+  "Add Opensky to the list": "Opensky’yi listeye ekle",
+  "A key is still held down. Press Ctrl, Shift and Alt once, then choose Carry on.":
+    "Bir tuş hâlâ basılı. Ctrl, Shift ve Alt tuşlarına birer kez bas, sonra Devam et’i seç.",
+  "Paused. You took over.": "Duraklatıldı. Kontrolü sen aldın.",
+  Paused: "Duraklatıldı",
+  "Carry on": "Devam et",
+  Later: "Sonra",
+  "You can keep working.": "Çalışmaya devam edebilirsin.",
+  "Opensky asks again": "Opensky yeniden soruyor",
+  "Opensky asks less now": "Opensky artık daha az soruyor",
+  "It checks with you only when it matters, like before paying or deleting. You can go back to approving every step.":
+    "Yalnızca önemli olduğunda sorar, örneğin ödeme yapmadan ya da silmeden önce. Her adımı onaylamaya geri dönebilirsin.",
+  "You switched AI, so it checks with you before anything that matters.":
+    "Yapay zekâyı değiştirdin, bu yüzden önemli her şeyden önce sana sorar.",
+  Change: "Değiştir",
+  Ready: "Hazır",
+  "Finish setup": "Kurulumu bitir",
+  "Turn on microphone": "Mikrofonu aç",
+  "Turn on access": "Erişimi aç",
+  "Stopped. Press Esc again to hide.":
+    "Durduruldu. Gizlemek için Esc tuşuna tekrar bas.",
+  "Opening {name}": "{name} açılıyor",
+  "Saved to Movies": "Filmler klasörüne kaydedildi",
+  "Saved to Videos": "Videolar klasörüne kaydedildi",
+  "Choose a connection in Settings and save before sharing your screen.":
+    "Ekranını paylaşmadan önce Ayarlar’dan bir bağlantı seçip kaydet.",
+  "Didn’t catch that. Try again?": "Anlayamadım. Tekrar dener misin?",
+  "Connecting to {service}": "{service} hizmetine bağlanıyor",
+  "Voice couldn’t start": "Ses başlatılamadı",
+  "Type instead": "Onun yerine yaz",
+  "Try again": "Tekrar dene",
+  "Looking at your screen": "Ekranına bakıyor",
+  "Couldn’t find that on your screen.": "Ekranında bulamadım.",
+  "Ask Opensky": "Opensky’ye sor",
+  "Stop listening": "Dinlemeyi durdur",
+  "Settings…": "Ayarlar…",
+  "Check for updates": "Güncellemeleri denetle",
+  "this Mac": "bu Mac",
+  "this PC": "bu PC",
+  "this computer": "bu bilgisayar",
+  Automatic: "Otomatik",
+  "Turned off by whoever manages this computer":
+    "Bu bilgisayarı yöneten kişi kapattı",
+  Help: "Yardım",
+  "Turn on": "Aç",
+  On: "Açık",
+  Off: "Kapalı",
+  "To hear you": "Seni duymak için",
+  "Click and type": "Tıkla ve yaz",
+  "Only when you ask for something": "Yalnızca bir şey istediğinde",
+  "See your screen": "Ekranını gör",
+  "To find the right button": "Doğru düğmeyi bulmak için",
+  "To find the right button, and to check its work":
+    "Doğru düğmeyi bulmak ve yaptığını kontrol etmek için",
+  "Not set up yet": "Henüz kurulmadı",
+  "Signed in": "Oturum açık",
+  "On {computer}": "{computer} üzerinde",
+  "Key from {variable}": "Anahtar {variable} değişkeninden",
+  "Key saved on {computer}": "Anahtar {computer} üzerinde kayıtlı",
+  "Your AI": "Yapay zekân",
+  Voice: "Ses",
+  "Heard by {service}": "{service} duyar",
+  "Turned into text on {computer}": "{computer} üzerinde yazıya çevrilir",
+  "Ask before": "Önce sor",
+  Access: "Erişim",
+  "Something is off": "Bir şey kapalı",
+  "Everything is on": "Her şey açık",
+  Shortcut: "Kısayol",
+  "Not set": "Ayarlanmadı",
+  "Show Opensky in": "Opensky’yi göster",
+  Both: "Her ikisi",
+  "Open at login": "Oturum açılınca başlat",
+  More: "Diğer",
+  "Version {version}": "Sürüm {version}",
+  "The one you chose": "Senin seçtiğin",
+  Switch: "Geç",
+  "Switch AI": "Yapay zekâyı değiştir",
+  Suggested: "Önerilen",
+  "More models": "Daha fazla model",
+  Speed: "Hız",
+  "Fast uses more of your plan": "Hızlı, planından daha çok harcar",
+  Normal: "Normal",
+  Fast: "Hızlı",
+  "Live conversation": "Canlı konuşma",
+  "Your voice and screen go to {service} while you talk":
+    "Konuşurken sesin ve ekranın şuraya gider: {service}",
+  "Follows along as you talk. Costs more.":
+    "Konuşurken seni izler. Daha pahalı.",
+  "Looking…": "Bakıyor…",
+  "Search models": "Model ara",
+  "Nothing found. Try another name.": "Bir şey bulunamadı. Başka bir ad dene.",
+  "Nothing found. Only models that can see are listed.":
+    "Bir şey bulunamadı. Yalnızca görebilen modeller listelenir.",
+  "Uses the plan you already have": "Zaten sahip olduğun planı kullanır",
+  "Private and free. One 1.9 GB download.":
+    "Gizli ve ücretsiz. Tek seferlik 1,9 GB indirme.",
+  "API key": "API anahtarı",
+  "OpenAI, Google, OpenRouter, Vercel and more":
+    "OpenAI, Google, OpenRouter, Vercel ve daha fazlası",
+  "OpenAI, Google, OpenRouter, Vercel and more.":
+    "OpenAI, Google, OpenRouter, Vercel ve daha fazlası.",
+  "Your own server": "Kendi sunucun",
+  "On your network or online": "Ağında ya da internette",
+  "Your current AI stays connected until the new one works.":
+    "Yenisi çalışana kadar şimdiki yapay zekân bağlı kalır.",
+  "Say it instead of typing": "Yazmak yerine söyle",
+  "You can still type": "Yine de yazabilirsin",
+  "Start listening when Opensky opens": "Opensky açılınca dinlemeye başla",
+  "{service} hears you directly while you talk.":
+    "Konuşurken {service} seni doğrudan duyar.",
+  "Turn speech into text on {computer}":
+    "Konuşmayı {computer} üzerinde yazıya çevir",
+  "The sound is never saved or sent": "Ses hiç kaydedilmez ya da gönderilmez",
+  "Off. ChatGPT hears you directly.": "Kapalı. ChatGPT seni doğrudan duyar.",
+  "This ChatGPT model can’t hear you. Open Settings → Voice and turn speech into text on this computer.":
+    "Bu ChatGPT modeli seni duyamaz. Ayarlar → Ses bölümünü aç ve konuşmayı bu bilgisayarda yazıya çevir.",
+  "Speech is turned into text on {computer}. The sound is never saved or sent.":
+    "Konuşma {computer} üzerinde yazıya çevrilir. Ses hiç kaydedilmez ya da gönderilmez.",
+  "Search {count} languages": "{count} dilde ara",
+  "Search languages": "Dil ara",
+  "Switches as you do": "Sen değiştirdikçe değişir",
+  "Typing only": "Yalnızca yazarak",
+  "No language with that name.": "Bu adda bir dil yok.",
+  "Moving, sending, buying, deleting or recording.":
+    "Taşıma, gönderme, satın alma, silme ya da kaydetme.",
+  "Moving, sending, buying, deleting": "Taşıma, gönderme, satın alma, silme",
+  "Every click and keystroke": "Her tıklama ve tuş vuruşu",
+  "Slower. You approve each step.": "Daha yavaş. Her adımı sen onaylarsın.",
+  Never: "Asla",
+  "Never asks": "Hiç sormaz",
+  "Opensky acts without checking with you.":
+    "Opensky sana sormadan hareket eder.",
+  "A wrong click could send, buy or delete something. Stop still works at any time.":
+    "Yanlış bir tıklama bir şey gönderebilir, satın alabilir ya da silebilir. Durdur her an çalışır.",
+  "You can always say or press Stop.":
+    "İstediğin an Dur diyebilir ya da Durdur’a basabilirsin.",
+  "The test stays on {computer}.": "Test {computer} üzerinde kalır.",
+  "Check my computer": "Bilgisayarımı kontrol et",
+  "Computer check": "Bilgisayar kontrolü",
+  Check: "Kontrol et",
+  Skipped: "Atlandı",
+  "Screen capture": "Ekran yakalama",
+  "The test picture was discarded.": "Test görüntüsü silindi.",
+  "One window only is on. Screen test skipped.":
+    "Yalnızca tek pencere açık. Ekran testi atlandı.",
+  "Turn on screen access and reopen Opensky.":
+    "Ekran erişimini aç ve Opensky’yi yeniden aç.",
+  Display: "Ekran",
+  "Check your display selection in More.":
+    "Diğer bölümündeki ekran seçimini kontrol et.",
+  "This desktop can’t report keyboard focus.":
+    "Bu masaüstü klavye odağını bildiremiyor.",
+  "Keyboard focus": "Klavye odağı",
+  "The active window was identified.": "Etkin pencere belirlendi.",
+  "Check input access and focus a window.":
+    "Giriş erişimini kontrol et ve bir pencereye odaklan.",
+  Pointer: "İmleç",
+  "Position checked without clicking.": "Konum, tıklamadan kontrol edildi.",
+  "Move the pointer onto the selected display.": "İmleci seçili ekrana götür.",
+  "Check microphone access.": "Mikrofon erişimini kontrol et.",
+  "Online voice was not tested.": "Çevrimiçi ses sınanmadı.",
+  "Local speech is ready.": "Yerel konuşma tanıma hazır.",
+  "Check local speech setup.": "Yerel konuşma tanıma kurulumunu kontrol et.",
+  "No typing, clicks or recording. Results stay on {computer}.":
+    "Yazma, tıklama ya da kayıt yok. Sonuçlar {computer} üzerinde kalır.",
+  "Stop the current task and check again.":
+    "Şu anki görevi durdur ve tekrar kontrol et.",
+  "One window only": "Yalnızca tek pencere",
+  "Focus the window, open the bar with your shortcut and type “use this window”.":
+    "Pencereye odaklan, çubuğu kısayolunla aç ve “use this window” yaz.",
+  "Keep other windows out of view.": "Diğer pencereleri gözden uzak tut.",
+  "Using this window only.": "Yalnızca bu pencere kullanılıyor.",
+  "Type your request while One window only is on.":
+    "Yalnızca tek pencere açıkken isteğini yazarak gir.",
+  "Turn on One window only in Settings → More.":
+    "Ayarlar → Diğer bölümünden Yalnızca tek pencere’yi aç.",
+  "One window only allows typing, navigation keys and verified buttons.":
+    "Yalnızca tek pencere; yazmaya, gezinme tuşlarına ve doğrulanmış düğmelere izin verir.",
+  "Type “use this window” or “check my computer”.":
+    "“use this window” ya da “check my computer” yaz.",
+  "Type computer commands in the bar.": "Bilgisayar komutlarını çubuğa yaz.",
+  "Workflow learning is unavailable in One window only.":
+    "Yalnızca tek pencere açıkken iş akışı öğrenme kullanılamaz.",
+  "I couldn’t confirm the scroll. Check whether you reached the edge or move the pointer over the list.":
+    "Kaydırmayı doğrulayamadım. Sona gelip gelmediğini kontrol et ya da imleci listenin üzerine götür.",
+  "Check the text in the field before typing again. I couldn’t confirm it appeared.":
+    "Tekrar yazmadan önce alandaki metni kontrol et. Göründüğünü doğrulayamadım.",
+  "Check which field has the keyboard before pressing the key again.":
+    "Tuşa tekrar basmadan önce klavyenin hangi alanda olduğunu kontrol et.",
+  "The control didn’t confirm its new state. Check it before clicking again.":
+    "Denetim yeni durumunu doğrulamadı. Tekrar tıklamadan önce kontrol et.",
+  "Check whether the app opened behind another window.":
+    "Uygulamanın başka bir pencerenin arkasında açılıp açılmadığını kontrol et.",
+  "Look again only checks the result.":
+    "Tekrar bak yalnızca sonucu kontrol eder.",
+  "Scroll sent": "Kaydırma gönderildi",
+  "Testing…": "Sınanıyor…",
+  "Your desktop doesn’t let apps set this. Add a shortcut in its keyboard settings that opens Opensky.":
+    "Masaüstün uygulamaların bunu ayarlamasına izin vermiyor. Klavye ayarlarına Opensky’yi açan bir kısayol ekle.",
+  "Opens and hides Opensky from any app.":
+    "Opensky’yi herhangi bir uygulamadan açar ve gizler.",
+  "What you can say": "Neler söyleyebilirsin",
+  "Quick commands that skip your AI": "Yapay zekâna gitmeyen hızlı komutlar",
+  Instructions: "Yönergeler",
+  "How Opensky should work with you": "Opensky seninle nasıl çalışsın",
+  "Pause when I move the mouse": "Fareyi oynatınca duraklat",
+  Easily: "Kolayca",
+  Less: "Daha az",
+  "Slower mouse": "Daha yavaş fare",
+  "So you can follow along": "Takip edebilesin diye",
+  "Share button names": "Düğme adlarını paylaş",
+  "Helps your AI find things. Names can include private text.":
+    "Yapay zekânın bulmasına yardım eder. Adlar özel metin içerebilir.",
+  Updates: "Güncellemeler",
+  "Set up again": "Yeniden kur",
+  "These happen right away, without your AI.":
+    "Bunlar yapay zekân olmadan, anında olur.",
+  "For example: use metric units, and keep emails short.":
+    "Örneğin: metrik birimler kullan ve e-postaları kısa tut.",
+  "Sent to {service} with your requests. Don’t put passwords here.":
+    "İsteklerinle birlikte şuraya gönderilir: {service}. Buraya parola yazma.",
+  Save: "Kaydet",
+  "Check every day": "Her gün denetle",
+  "Opensky keeps itself up to date": "Opensky kendini güncel tutar",
+  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.":
+    "Günde bir kez GitHub’dan yeni sürümleri alır ve sen çıkınca kurar. GitHub internet adresini görür ama söylediğin ya da yaptığın hiçbir şeyi görmez.",
+  "This copy can’t update itself. Download the new one.":
+    "Bu kopya kendini güncelleyemez. Yenisini indir.",
+  "Update automatically": "Otomatik güncelle",
+  "Restart to update": "Güncellemek için yeniden başlat",
+  "Opensky checks for updates": "Opensky güncellemeleri denetler",
+  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.":
+    "Günde bir kez GitHub’a yeni sürüm olup olmadığını sorar. GitHub internet adresini görür ama söylediğin ya da yaptığın hiçbir şeyi görmez.",
+  "Keep on": "Açık kalsın",
+  "Turn off": "Kapat",
+  "Check now": "Şimdi denetle",
+  "switching keyboards": "klavye değiştirme",
+  "Hold Control, Option or Command and press another key with it.":
+    "Control, Option ya da Command tuşunu basılı tutup başka bir tuşa bas.",
+  "{app} already uses this one. Pick another.":
+    "{app} bunu zaten kullanıyor. Başka birini seç.",
+  "Another app already uses this one. Pick another.":
+    "Başka bir uygulama bunu zaten kullanıyor. Başka birini seç.",
+  "Keep {keys}": "{keys} kalsın",
+  "Press the keys you want": "İstediğin tuşlara bas",
+  "Use Control, Option or Command with another key.":
+    "Control, Option ya da Command ile birlikte başka bir tuş kullan.",
+  "Use Ctrl or Alt with another key.":
+    "Ctrl ya da Alt ile birlikte başka bir tuş kullan.",
+  Back: "Geri",
+  "Step {now} of {total}": "Adım {now} / {total}",
+  "Your computer, by voice": "Bilgisayarın, sesinle",
+  "Say what you want, or type it. Opensky sees your screen and does the clicking.":
+    "Ne istediğini söyle ya da yaz. Opensky ekranını görür ve tıklamaları yapar.",
+  "Set up Opensky": "Opensky’yi kur",
+  "Voice needs one more step": "Ses için bir adım daha var",
+  "The built-in voice isn’t in the Linux app yet. You can add it with a short guide, or type for now.":
+    "Yerleşik ses henüz Linux uygulamasında yok. Kısa bir kılavuzla ekleyebilir ya da şimdilik yazabilirsin.",
+  "Open the guide": "Kılavuzu aç",
+  "Type for now": "Şimdilik yaz",
+  "The microphone is off": "Mikrofon kapalı",
+  "Microphone is off": "Mikrofon kapalı",
+  "Wrong button? Easy to fix. macOS only asks once, so the switch is now in System Settings. Opensky takes you straight to it.":
+    "Yanlış düğme mi? Düzeltmesi kolay. macOS yalnızca bir kez sorar, bu yüzden anahtar artık Sistem Ayarları’nda. Opensky seni doğrudan oraya götürür.",
+  "Windows keeps the switch in Settings. Opensky takes you straight to it.":
+    "Windows bu anahtarı Ayarlar’da tutar. Opensky seni doğrudan oraya götürür.",
+  "Let Opensky hear you": "Opensky’nin seni duymasına izin ver",
+  "Press the button, then choose Allow when your Mac asks. Your speech turns into text right on this Mac.":
+    "Düğmeye bas, Mac’in sorunca İzin Ver’i seç. Konuşman bu Mac’te yazıya dönüşür.",
+  "Press the button and start talking. Your speech turns into text right on this computer.":
+    "Düğmeye bas ve konuşmaya başla. Konuşman bu bilgisayarda yazıya dönüşür.",
+  "Continue without voice": "Sessiz devam et",
+  "Open Microphone Settings": "Mikrofon Ayarları’nı aç",
+  "Things you can say": "Söyleyebileceklerin",
+  "Say {phrase}": "{phrase} de",
+  "Type {phrase}": "{phrase} yaz",
+  "Go ahead. It’s listening.": "Haydi. Dinliyor.",
+  Skip: "Atla",
+  "Nothing yet. Check that the right microphone is selected, or skip this.":
+    "Henüz bir şey yok. Doğru mikrofonun seçili olduğunu kontrol et ya da bunu atla.",
+  "Choose your AI": "Yapay zekânı seç",
+  "It reads your screen and works out the steps. You can switch any time.":
+    "Ekranını okur ve adımları belirler. İstediğin zaman değiştirebilirsin.",
+  "Use ChatGPT": "ChatGPT kullan",
+  "Sign in with the account you have. Requests count toward your plan.":
+    "Var olan hesabınla oturum aç. İstekler planından düşer.",
+  "Best for most people": "Çoğu kişi için en iyisi",
+  "Keep it on {computer}": "{computer} üzerinde kalsın",
+  "Use an API key": "API anahtarı kullan",
+  "Connect your own server": "Kendi sunucunu bağla",
+  "On your network or online, if it’s OpenAI compatible.":
+    "OpenAI uyumluysa, ağında ya da internette.",
+  "Keep {service}": "{service} kalsın",
+  "Decide later": "Sonra karar ver",
+  "Only when it matters": "Yalnızca önemli olduğunda",
+  "Click “{name}”?": "“{name}” tıklansın mı?",
+  "Double-click “{name}”?": "“{name}” çift tıklansın mı?",
+  "Right-click “{name}”?": "“{name}” sağ tıklansın mı?",
+  "Opensky will press {keys} in {app}.":
+    "Opensky {app} içinde {keys} tuşlarına basacak.",
+  "Opensky will press {keys}.": "Opensky {keys} tuşlarına basacak.",
+  "Opensky will click “{name}” in {app}.":
+    "Opensky {app} içinde “{name}” ögesine tıklayacak.",
+  "Opensky will click “{name}”.": "Opensky “{name}” ögesine tıklayacak.",
+  "Opensky can’t read what this button does. Check the picture first.":
+    "Opensky bu düğmenin ne yaptığını okuyamıyor. Önce resmi kontrol et.",
+  "Pay for this?": "Bunun için ödeme yapılsın mı?",
+  "Don’t pay": "Ödeme yapma",
+  "Delete this?": "Bu silinsin mi?",
+  "Keep it": "Kalsın",
+  "Send this?": "Bu gönderilsin mi?",
+  "Don’t send": "Gönderme",
+  "Run this command?": "Bu komut çalıştırılsın mı?",
+  "Don’t run": "Çalıştırma",
+  "Move or rename this?": "Bu taşınsın ya da yeniden adlandırılsın mı?",
+  "Record your screen for {seconds} seconds?":
+    "Ekranın {seconds} saniye kaydedilsin mi?",
+  "Video only, no sound. It saves to your Movies folder.":
+    "Yalnızca görüntü, ses yok. Filmler klasörüne kaydedilir.",
+  "Video only, no sound. It saves to your Videos folder.":
+    "Yalnızca görüntü, ses yok. Videolar klasörüne kaydedilir.",
+  "Copy a picture of your screen?": "Ekranının resmi kopyalansın mı?",
+  "It replaces what’s on your clipboard.": "Panondakinin yerine geçer.",
+  "Type this?": "Bu yazılsın mı?",
+  "Press {keys}?": "{keys} tuşlarına basılsın mı?",
+  "In {app}.": "{app} içinde.",
+  "This can give access or accept terms.":
+    "Bu, erişim verebilir ya da koşulları kabul edebilir.",
+  "Click here?": "Buraya tıklansın mı?",
+  Allow: "İzin ver",
+  "Click Allow or press {keys}. Voice can’t approve this.":
+    "İzin ver’e tıkla ya da {keys} tuşlarına bas. Bu, sesle onaylanamaz.",
+  "Click Allow to continue. Voice can’t approve this.":
+    "Devam etmek için İzin ver’e tıkla. Bu, sesle onaylanamaz.",
+  "Say “Allow” or “{no}”": "“İzin ver” ya da “{no}” de",
+  "{keys} allows. Esc cancels.": "{keys} izin verir. Esc iptal eder.",
+  "Waiting for you": "Seni bekliyor",
+  "Scroll to the end first": "Önce sonuna kadar kaydır",
+  "Starting voice…": "Ses başlatılıyor…",
+  "Part of Opensky’s voice is missing. Install Opensky again to use it. You can still type.":
+    "Opensky’nin ses bileşenlerinden biri eksik. Kullanmak için Opensky’yi yeniden kur. Yine de yazabilirsin.",
+  "Voice couldn’t start. Try again, or reopen Opensky. You can still type.":
+    "Ses başlatılamadı. Tekrar dene ya da Opensky’yi yeniden aç. Yine de yazabilirsin.",
+  "Voice stopped unexpectedly. Try again.":
+    "Ses beklenmedik biçimde durdu. Tekrar dene.",
+  "Choose TrustedRouter for this key.": "Bu anahtar için TrustedRouter’ı seç.",
+  "Try scroll, screenshot, open or label.":
+    "Kaydırmayı, ekran görüntüsünü, açmayı ya da etiketlemeyi dene.",
+  "Paused · The target changed. Ask again.":
+    "Duraklatıldı · Hedef değişti. Tekrar iste.",
+  "Paused · GNOME couldn’t confirm your keyboard layout.":
+    "Duraklatıldı · GNOME klavye düzenini doğrulayamadı.",
+  "Focus a window before opening Opensky.":
+    "Opensky’yi açmadan önce bir pencereye odaklan.",
+  "Use one active display on niri or Sway.":
+    "niri ya da Sway üzerinde tek bir etkin ekran kullan.",
+  "Check your niri or Sway session.": "niri ya da Sway oturumunu kontrol et.",
+  "Cannot read the Wayland session.": "Wayland oturumu okunamıyor.",
+  "Display changed. Ask again.": "Ekran değişti. Tekrar iste.",
+  Marked: "İşaretlendi",
+  "Say or type “click 1” or “hide numbers”.":
+    "“click 1” ya da “hide numbers” de veya yaz.",
+  "Numbers hidden.": "Numaralar gizlendi.",
+  "No matching number. Try “show numbers”.":
+    "Eşleşen numara yok. “show numbers” dene.",
+  "No supported controls found in the active window.":
+    "Etkin pencerede desteklenen denetim bulunamadı.",
+  "Stop live sharing before showing numbers.":
+    "Numaraları göstermeden önce canlı paylaşımı durdur.",
+  Language: "Dil",
+  "OpenAI-compatible API": "OpenAI uyumlu API",
+  "These steps came back as text and didn’t run. Choose a model that supports native tool calls.":
+    "Bu adımlar metin olarak geldi ve çalıştırılmadı. Yerel araç çağrılarını destekleyen bir model seç.",
+  "Allow Accessibility to click and type.":
+    "Tıklamak ve yazmak için Erişilebilirlik izni ver.",
+  "Standard apps only. Windows protects elevated windows.":
+    "Yalnızca standart uygulamalar. Windows, yükseltilmiş pencereleri korur.",
+  "Use GNOME, Hyprland or an X11 session.":
+    "GNOME, Hyprland ya da bir X11 oturumu kullan.",
+  "Choose a display and turn on “Allow Remote Interaction”.":
+    "Bir ekran seç ve “Uzaktan Etkileşime İzin Ver” seçeneğini aç.",
+  "Uses the same GNOME permission as desktop control.":
+    "Masaüstü denetimiyle aynı GNOME iznini kullanır.",
+  "Hyprland tools found. Use one display.":
+    "Hyprland araçları bulundu. Tek ekran kullan.",
+  "X11 input via xdotool.": "xdotool ile X11 girişi.",
+  "Install grim to capture your display.": "Ekranını yakalamak için grim kur.",
+  "Drag to move Opensky": "Opensky’yi taşımak için sürükle",
+  "Ask Opensky…": "Opensky’ye sor…",
+  Command: "Komut",
+  Settings: "Ayarlar",
+  Close: "Kapat",
+  "Close setup": "Kurulumu kapat",
+  Stop: "Durdur",
+  Model: "Model",
+  Microphone: "Mikrofon",
+  Continue: "Devam",
+  "Start listening": "Dinlemeye başla",
+  Cancel: "İptal",
+  "whisper-server at {url} timed out. Wait for the model to load, then refresh.":
+    "{url} adresindeki whisper-server zaman aşımına uğradı. Modelin yüklenmesini bekle, sonra yenile.",
+  "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.":
+    "{url} adresindeki whisper-server’a ulaşılamıyor. Bu bilgisayarda başlat. Yine de yazabilirsin.",
+  "The service at {url} did not report ready. Check the whisper-server port and model.":
+    "{url} adresindeki hizmet hazır olduğunu bildirmedi. whisper-server bağlantı noktasını ve modelini kontrol et.",
+  "Choose a model first.": "Önce bir model seç.",
+  Listening: "Dinliyor",
+  Working: "Çalışıyor",
+  "Quit Opensky": "Opensky’den çık",
+  "Opensky · Sharing screen and microphone":
+    "Opensky · Ekran ve mikrofon paylaşılıyor",
+  "Opensky · Listening": "Opensky · Dinliyor",
+  "Opensky · Working": "Opensky · Çalışıyor",
+  "Listening…": "Dinliyor…",
+  "Whisper didn’t recognize a command. Try again or type it.":
+    "Whisper bir komut tanımadı. Tekrar dene ya da yaz.",
+  Done: "Tamamlandı",
+  "Screenshot copied": "Ekran görüntüsü kopyalandı",
+  "Connecting to ChatGPT…": "ChatGPT’ye bağlanıyor…",
+  "Gemini isn’t available in your location. Choose another AI.":
+    "Gemini bulunduğun yerde kullanılamıyor. Başka bir yapay zekâ seç.",
+  "The Gemini Live connection was refused. Check your network or proxy settings.":
+    "Gemini Live bağlantısı reddedildi. Ağ ya da vekil sunucu ayarlarını kontrol et.",
+  "Could not reach Gemini Live. Check your network or proxy settings.":
+    "Gemini Live’a ulaşılamadı. Ağ ya da vekil sunucu ayarlarını kontrol et.",
+  "Could not verify the Gemini Live server certificate. Check your device clock or contact your network administrator.":
+    "Gemini Live sunucu sertifikası doğrulanamadı. Cihazının saatini kontrol et ya da ağ yöneticine danış.",
+  "Gemini Live connection failed. Try again.":
+    "Gemini Live bağlantısı başarısız oldu. Tekrar dene.",
+  "{provider} timed out. Try again.":
+    "{provider} zaman aşımına uğradı. Tekrar dene.",
+  "The response from {provider} ended early. Check your connection.":
+    "{provider} yanıtı erken bitti. Bağlantını kontrol et.",
+  "Could not resolve {provider}. Check your network and DNS.":
+    "{provider} adresi çözümlenemedi. Ağını ve DNS’ini kontrol et.",
+  "The {provider} connection was refused. Check your network or proxy settings.":
+    "{provider} bağlantısı reddedildi. Ağ ya da vekil sunucu ayarlarını kontrol et.",
+  "Could not reach {provider}. Check your network or proxy settings.":
+    "{provider} hizmetine ulaşılamadı. Ağ ya da vekil sunucu ayarlarını kontrol et.",
+  "Could not verify the {provider} server certificate. Check your device clock or contact your network administrator.":
+    "{provider} sunucu sertifikası doğrulanamadı. Cihazının saatini kontrol et ya da ağ yöneticine danış.",
+  "{provider} request failed. Check your network and API key.":
+    "{provider} isteği başarısız oldu. Ağını ve API anahtarını kontrol et.",
+  "OpenAI Realtime connection timed out. Try again.":
+    "OpenAI Realtime bağlantısı zaman aşımına uğradı. Tekrar dene.",
+  "Could not resolve OpenAI Realtime. Check your network and DNS.":
+    "OpenAI Realtime adresi çözümlenemedi. Ağını ve DNS’ini kontrol et.",
+  "Could not reach OpenAI Realtime. Check your network or proxy settings.":
+    "OpenAI Realtime’a ulaşılamadı. Ağ ya da vekil sunucu ayarlarını kontrol et.",
+  "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
+    "OpenAI Realtime sunucu sertifikası doğrulanamadı. Cihazının saatini kontrol et ya da ağ yöneticine danış.",
+  "OpenAI Realtime connection failed. Try again.":
+    "OpenAI Realtime bağlantısı başarısız oldu. Tekrar dene.",
+  "OpenAI Realtime is temporarily unavailable. Try again shortly.":
+    "OpenAI Realtime geçici olarak kullanılamıyor. Az sonra tekrar dene.",
+  "Check your OpenAI API key.": "OpenAI API anahtarını kontrol et.",
+  "Check your OpenAI API key and access to this Realtime model.":
+    "OpenAI API anahtarını ve bu Realtime modeline erişimini kontrol et.",
+  "OpenAI rate limit or quota reached. Check your usage and try again.":
+    "OpenAI hız ya da kota sınırına ulaşıldı. Kullanımını kontrol edip tekrar dene.",
+  "OpenAI Realtime refused the connection.":
+    "OpenAI Realtime bağlantıyı reddetti.",
+  "Local Whisper took more than {seconds} seconds. Try a shorter command or a smaller Whisper model.":
+    "Yerel Whisper {seconds} saniyeden uzun sürdü. Daha kısa bir komut ya da daha küçük bir Whisper modeli dene.",
+  "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
+    "Yerel modelin yanıtı {seconds} saniyeden uzun sürdü. Daha küçük bir model ya da daha kısa bir istek dene.",
+  "Choose an installed Ollama model with vision support.":
+    "Görme desteği olan kurulu bir Ollama modeli seç.",
+};
+
 const translations = {
   __proto__: null,
   ko: korean,
+  tr: turkish,
   "zh-Hans": simplifiedChinese,
   "zh-Hant": traditionalChinese,
 };
 
 function language(locale) {
   if (/^ko(?:[-_]|$)/i.test(locale)) return "ko";
+  if (/^tr(?:[-_]|$)/i.test(locale)) return "tr";
   if (!/^zh(?:[-_]|$)/i.test(locale)) return "en";
   // A script subtag takes precedence over the region (e.g. zh-Hans-HK).
   return /^zh[-_](?:Hant|TW|HK|MO)(?:[-_]|$)/i.test(locale)
@@ -2827,6 +3725,7 @@ if (typeof module !== "undefined")
     translateDocument,
     tables: {
       ko: korean,
+      tr: turkish,
       "zh-Hans": simplifiedChinese,
       "zh-Hant": traditionalChinese,
     },

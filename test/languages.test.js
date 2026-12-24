@@ -7,6 +7,7 @@ const {
   languageCatalog,
   languageInstructions,
   languageCode,
+  spokenStop,
   whisperLanguage,
 } = require("../app/languages");
 const phrases = require("../app/phrases.json");
@@ -293,4 +294,37 @@ test("translated READMEs keep installation, provider and support details current
       );
     }
   }
+});
+
+test("Turkish built-in commands stand for whole English ones", () => {
+  const run = (text, language = "tr") => local(text, language, "linux");
+  for (const [text, name] of [
+    ["Chrome’u aç.", "chrome"],
+    ["İndirilenleri aç", "downloads"],
+    ["belgelerimi aç", "documents"],
+    ["Takvimi aç", "calendar"],
+    ["müziği aç", "music"],
+    ["resimler klasörünü aç", "pictures"],
+    ["lütfen ayarları aç", "settings"],
+  ])
+    assert.deepEqual(run(text), { action: "open", text: name }, text);
+  for (const [turkish, english] of [
+    ["Ekran görüntüsü al", "screenshot"],
+    ["Yeni sekme aç", "new tab"],
+    ["Enter’a bas.", "press enter"],
+    ["TIKLA", "click"],
+  ])
+    assert.deepEqual(run(turkish), local(english, "en", "linux"), turkish);
+  // Part of a request, a negation or an unknown name goes to the AI.
+  for (const text of ["kapıyı aç", "Chrome’u açma", "chrome aç ve sil", "aç"])
+    assert.equal(run(text), undefined, text);
+  assert.equal(run("yeni sekme", "ko"), undefined);
+  assert.deepEqual(run("yeni sekme", "auto"), run("yeni sekme"));
+});
+
+test("Turkish stops listening only as a whole command", () => {
+  for (const text of ["Dur.", "durdur", "Dinlemeyi durdur"])
+    assert(spokenStop(text), text);
+  for (const text of ["durma", "burada dur ve bekle"])
+    assert(!spokenStop(text), text);
 });

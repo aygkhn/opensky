@@ -207,6 +207,13 @@ test("only a whole “Allow” allows, and no is easy", () => {
   ])
     assert.notEqual(spokenAnswer(text, words), true, text);
   assert.equal(spokenAnswer("허용", { yes: "허용", no: "취소" }), true);
+  const turkish = { yes: "İzin ver", no: "Gönderme" };
+  for (const text of ["İzin ver.", "izin ver"])
+    assert.equal(spokenAnswer(text, turkish), true, text);
+  for (const text of ["gönderme", "Hayır", "İptal", "dur"])
+    assert.equal(spokenAnswer(text, turkish), false, text);
+  for (const text of ["izin verme", "evet", "izin ver de sil"])
+    assert.notEqual(spokenAnswer(text, turkish), true, text);
 });
 
 const block = (value) => {

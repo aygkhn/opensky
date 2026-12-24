@@ -1006,7 +1006,7 @@ test("a Windows capture failure suggests a setting without retrying or showing d
     assert.equal(opens, 1);
     assert.deepEqual(sent, [["result", 1, null, message]]);
   }
-  for (const locale of ["ko", "zh-Hans", "zh-Hant"])
+  for (const locale of ["ko", "tr", "zh-Hans", "zh-Hant"])
     assert.notEqual(translate(locale, guidance), guidance);
 });
 

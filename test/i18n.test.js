@@ -7,6 +7,10 @@ test("Korean regional variants select Korean and unsupported UI locales fall bac
     assert.equal(language(locale), "ko");
   for (const locale of ["en", "ja-JP", "kok", undefined])
     assert.equal(language(locale), "en");
+  for (const locale of ["tr", "tr-TR", "tr_CY", "TR"])
+    assert.equal(language(locale), "tr");
+  for (const locale of ["trv", "en-TR"]) assert.equal(language(locale), "en");
+  assert.equal(translate("tr", "Start listening"), "Dinlemeye başla");
   assert.equal(translate("en", "Start listening"), "Start listening");
   assert.equal(translate("ko", "Start listening"), "듣기 시작");
   assert.equal(translate("ko", "External diagnostic"), "External diagnostic");

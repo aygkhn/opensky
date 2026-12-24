@@ -1,4 +1,5 @@
 const { quickCommand, withoutTrailingPunctuation } = require("./languages");
+const { turkishCommand } = require("./turkish");
 const { shortcut } = require("./shortcuts");
 const { windowsApps } = require("./windows-apps");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
@@ -179,6 +180,10 @@ function local(input, language, platform = process.platform) {
       return { action: "open", text: "chrome" };
     const arrow = /^按下?向([左右上下])[键鍵][。！.!]?$/.exec(input.trim());
     if (arrow) return { action: "press", text: arrows[arrow[1]] };
+  }
+  if (["auto", "tr"].includes(language ?? "auto")) {
+    const command = turkishCommand(input);
+    if (command) return local(command, "en", platform);
   }
   const text = spoken(input);
   // "Open up Safari", "open the calculator app" and "open my pictures folder".

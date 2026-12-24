@@ -7,10 +7,22 @@ const bare = (text) =>
   String(text)
     .normalize("NFKC")
     .toLowerCase()
+    // JavaScript lowers the Turkish İ to an i with a separate dot.
+    .replaceAll("i\u0307", "i")
     .replace(/[’']/g, "")
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
-const refusals = ["no", "cancel", "stop", "dont", "no thanks", "dont do it"];
+const refusals = [
+  "no",
+  "cancel",
+  "stop",
+  "dont",
+  "no thanks",
+  "dont do it",
+  "hayır",
+  "iptal",
+  "dur",
+];
 
 // “Allow” counts only as the whole sentence. Saying no is easier on purpose.
 function spokenAnswer(text, { yes, no }) {

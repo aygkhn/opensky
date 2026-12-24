@@ -177,7 +177,10 @@ if (process.env.OPENSKY_TEST_XVFB === "1")
     async (t) => {
       assert.equal(process.platform, "linux");
       assert.match(process.env.DISPLAY, /^:\d+$/);
-      assert.match(process.env.XAUTHORITY, /\/xvfb-run\.[^/]+\/Xauthority(?:\.\w+)?$/);
+      assert.match(
+        process.env.XAUTHORITY,
+        /\/xvfb-run\.[^/]+\/Xauthority(?:\.\w+)?$/,
+      );
       const child = require("node:child_process").spawn(
         "/usr/bin/python3",
         ["-I", "-u", require("node:path").join(__dirname, "x11-fields.py")],
