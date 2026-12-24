@@ -385,6 +385,13 @@ function screenName() {
 const windowSupported =
   !waylandOnly && !compositor && !(linux && process.env.WAYLAND_DISPLAY);
 let candidate;
+// The Windows helper leaves on Stop and after ten quiet minutes, and knows no
+// window until it has started again. An unknown window can't be chosen, so wait.
+async function focusedWindow() {
+  const { signal } = guard;
+  await guard.access.warm?.(signal);
+  return signal.aborted ? null : guard.access.focus();
+}
 // A shortcut remembers the target before the bar takes focus. Releasing
 // the bar to an unexpected window must never grant access to that window.
 async function identifyWindow() {
@@ -394,13 +401,13 @@ async function identifyWindow() {
     return identity && !identity.endsWith(":0") ? identity : null;
   }
   if (!linux) return frontNow()?.toString();
-  return (await guard.access.focus())?.window;
+  return (await focusedWindow())?.window;
 }
 async function foregroundWindow() {
   try {
     if (!windowSupported || bar?.isFocused()) return null;
     const before = linux ? null : await identifyWindow();
-    const focused = await guard.access.focus();
+    const focused = await focusedWindow();
     if (!focused?.window || !focused.frame || bar?.isFocused()) return null;
     const { frame } = focused;
     if (!linux && (!before || before !== (await identifyWindow()))) return null;
@@ -1436,8 +1443,8 @@ async function show({ listen = true } = {}) {
       // On Windows the UI Automation token includes process start time.
       // A recycled handle alone cannot authorize a new selection.
       const intended = await (
-        process.platform === "win32"
-          ? Promise.resolve(guard.access.focus()).then((focus) => focus?.window)
+        windows
+          ? focusedWindow().then((focus) => focus?.window)
           : identifyWindow()
       ).catch(() => null);
       if (bar.isDestroyed() || token !== epoch) return;

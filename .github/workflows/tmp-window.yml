@@ -3,7 +3,7 @@ on: { push: { branches: [test/real-app-window] } }
 permissions: { contents: read }
 jobs:
   window:
-    strategy: { fail-fast: false, matrix: { app: ["0.9.14", source], os: [windows-latest, windows-2022] } }
+    strategy: { fail-fast: false, matrix: { app: [source], os: [windows-latest, windows-2022] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

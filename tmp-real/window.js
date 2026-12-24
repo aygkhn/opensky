@@ -29,9 +29,9 @@ const helpers = () => { try { return execFileSync("tasklist", ["/FI", "IMAGENAME
   const front = async () => { await t("window.focus();1"); return t("document.hasFocus()"); };
   console.log("turn on:", await bar('sky.invoke("set","oneWindow",true).then((p)=>p.oneWindow,(e)=>e.message)'), "helpers", win && helpers()); await wait(1000);
   const select = async (name, pause) => {
-    await bar('closeSheet?.();closeSettings?.();1'); await hide(); if (win) ps.stdin.write(`(New-Object -ComObject WScript.Shell).AppActivate("Target")\n`); else execFileSync("xdotool", ["search", "--name", "^Target$", "windowactivate"]); await wait(700); const had = await front();
+    await bar('closeSheet?.();closeSettings?.();hint="";1'); await hide(); if (win) ps.stdin.write(`(New-Object -ComObject WScript.Shell).AppActivate("Target")\n`); else execFileSync("xdotool", ["search", "--name", "^Target$", "windowactivate"]); await wait(700); const had = await front();
     const t0 = Date.now(); shortcut(); let opened = 0; while (Date.now() - t0 < 15000) { await wait(50); if (await bar("document.hasFocus()")) { opened = Date.now() - t0; break; } }
-    await wait(pause); await bar(`input.focus();input.value="use this window";$("command").requestSubmit();1`);
+    await bar('hint="";1'); await wait(pause); await bar(`input.focus();input.value="use this window";$("command").requestSubmit();1`);
     let last = ""; const t1 = Date.now(); while (Date.now() - t1 < 12000) { await wait(100); last = await bar(`JSON.stringify([mode,$("sheet").hidden?"":$("sheet").innerText.slice(0,160),document.body.innerText.slice(0,200)])`); if (/Using this window only|Focus the window/.test(last)) break; }
     say(/Using this window only/.test(last), name, JSON.stringify({ targetHadFocus: had, barAfter: opened, answerAfter: Date.now() - t1, helpers: win && helpers(), last: last.slice(0, 220) })); return /Using this window only/.test(last);
   };
