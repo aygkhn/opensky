@@ -312,8 +312,10 @@ async function transcribe(wav, request, signal, language, tr) {
       AbortSignal.timeout(whisperTimeout),
     ]);
     const timeout = (error) => {
-      if (server && !signal.aborted && error?.name === "TimeoutError")
+      if (server && !signal.aborted && error?.name === "TimeoutError") {
         server.inferenceMs = whisperTimeout;
+        server.tooSlow?.();
+      }
       return timeoutError(
         error,
         signal,

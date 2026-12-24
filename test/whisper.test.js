@@ -594,8 +594,10 @@ test("speech uses only the processors that are free", () => {
 test("Linux uses the better model only once all of it is there", (t) => {
   const extra = fs.mkdtempSync(path.join(os.tmpdir(), "opensky-model-"));
   t.after(() => fs.rmSync(extra, { recursive: true, force: true }));
-  const chosen = (platform) =>
-    new WhisperServer("/speech", { platform, extra }).args(1, "/x").at(-1);
+  const chosen = (platform, free = 4) =>
+    new WhisperServer("/speech", { platform, extra })
+      .args(1, "/x", free)
+      .at(-1);
   const file = path.join(extra, betterModel.file);
   assert.equal(chosen("linux"), model);
   fs.writeFileSync(file, "half");
@@ -603,4 +605,14 @@ test("Linux uses the better model only once all of it is there", (t) => {
   fs.truncateSync(file, betterModel.size);
   assert.equal(chosen("linux"), file);
   assert.equal(chosen("darwin"), model);
+  // Too busy at the start, or later on.
+  assert.equal(chosen("linux", 2), model);
+  const server = new WhisperServer("/speech", { platform: "linux", extra });
+  let killed = 0;
+  server.child = { kill: () => killed++ };
+  server.tooSlow();
+  assert.equal(killed, 1);
+  assert.equal(server.args(1, "/x", 4).at(-1), model);
+  server.tooSlow();
+  assert.equal(killed, 1);
 });

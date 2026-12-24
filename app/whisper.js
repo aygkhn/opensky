@@ -178,9 +178,10 @@ class WhisperServer extends PackagedServer {
     super(dir, options);
     this.extra = extra;
   }
-  // An unfinished download has another size.
-  better() {
-    if (this.platform !== "linux" || !this.extra) return;
+  // An unfinished download has another size. A computer that is too busy to
+  // run it in time gets the included model.
+  better(free = freeThreads()) {
+    if (this.platform !== "linux" || !this.extra || free < 3) return;
     const file = join(this.extra, betterModel.file);
     if (statSync(file, { throwIfNoEntry: false })?.size === betterModel.size)
       return file;
@@ -190,14 +191,21 @@ class WhisperServer extends PackagedServer {
       existsSync(join(this.dir, name)),
     );
   }
-  args(port, path) {
+  // The next request starts the included model.
+  tooSlow() {
+    if (!this.better(4)) return;
+    this.extra = null;
+    this.url = null;
+    this.child?.kill();
+  }
+  args(port, path, free = freeThreads()) {
     // Use a relative model path. The server can't open one that contains
     // characters outside the Windows code page, like some account names.
     return [
       ["--host", "127.0.0.1", "--port", String(port)],
       // Windows has no load average.
-      this.platform === "linux" ? ["--threads", String(freeThreads())] : [],
-      ["--request-path", path, "--model", this.better() ?? model],
+      this.platform === "linux" ? ["--threads", String(free)] : [],
+      ["--request-path", path, "--model", this.better(free) ?? model],
     ].flat();
   }
   async warm(url, options) {
