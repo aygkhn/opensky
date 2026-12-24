@@ -4255,7 +4255,7 @@ else
         refreshSettings();
         presence.refresh();
       });
-    presence = new Presence({ state: presenceState, choose, open: show, tr });
+    presence = new Presence({ state: presenceState, choose, open, tr });
     applyPresence();
     if (!waylandOnly) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a

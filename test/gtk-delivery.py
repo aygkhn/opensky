@@ -19,7 +19,7 @@ if not (
     sys.platform == "linux"
     and os.environ.get("OPENSKY_TEST_GTK") == "1"
     and re.fullmatch(r":\d+", display)
-    and re.fullmatch(r"/tmp/xvfb-run\.[^/]+/Xauthority", auth)
+    and re.fullmatch(r"/tmp/xvfb-run\.[^/]+/Xauthority(?:\.\w+)?", auth)
 ):
     raise SystemExit("Run only in the isolated Xvfb job.")
 pid = int(Path(f"/tmp/.X{display[1:]}-lock").read_text())
@@ -28,7 +28,10 @@ args = (server / "cmdline").read_bytes().split(b"\0")
 if (
     (server / "exe").resolve(strict=True).name != "Xvfb"
     or display.encode() not in args
+    # Debian names the key file in the arguments, Fedora in the environment.
     or auth.encode() not in args
+    and b"XAUTHORITY=" + auth.encode()
+    not in (server / "environ").read_bytes().split(b"\0")
 ):
     raise SystemExit("Expected the private Xvfb server.")
 

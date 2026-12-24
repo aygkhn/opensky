@@ -38,9 +38,10 @@ const otherKeys = {
   pageup: "Page Up",
   pagedown: "Page Down",
 };
+const linuxKeys = { ...otherKeys, meta: "Super" };
 function keyNames(chord, platform = process.platform) {
   const mac = platform === "darwin";
-  const names = mac ? macKeys : otherKeys;
+  const names = mac ? macKeys : platform === "linux" ? linuxKeys : otherKeys;
   return chord
     .split("+")
     .map((key) => names[key] || key[0].toUpperCase() + key.slice(1))

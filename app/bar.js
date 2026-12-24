@@ -195,11 +195,14 @@ function reply(text) {
   const node = h(".reply", { tabindex: "0", dir: "auto", lang: input.lang });
   let list;
   for (const line of text.split("\n")) {
-    const item = /^\s*(?:([-*•])|\d+[.)])\s+(.+)/.exec(line);
+    const item = /^\s*(?:([-*•])|(\d+)[.)])\s+(.+)/.exec(line);
     if (item) {
       const kind = item[1] ? "ul" : "ol";
-      if (list?.localName !== kind) node.append((list = h(kind)));
-      list.append(h("li", null, ...inline(item[2])));
+      // A bullet or blank line ends a list. The next one keeps the number that
+      // was written, so steps don't start over at 1.
+      if (list?.localName !== kind)
+        node.append((list = h(kind, item[2] && { start: item[2] })));
+      list.append(h("li", null, ...inline(item[3])));
       continue;
     }
     list = null;

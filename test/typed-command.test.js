@@ -8,6 +8,14 @@ const { compileFunction } = require("node:vm");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
 
+function withoutDesktop({
+  WAYLAND_DISPLAY,
+  HYPRLAND_INSTANCE_SIGNATURE,
+  ...env
+}) {
+  return env;
+}
+
 function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   const ipcMain = new EventEmitter();
   const handles = new Map();
@@ -164,12 +172,12 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
     createRequire(main),
     path.dirname(main),
     fakeBar,
-    options.platform
-      ? Object.create(process, {
-          platform: { value: options.platform },
-          env: { value: {} },
-        })
-      : process,
+    // main.js relaunches on X11 under GNOME or Hyprland, so the desktop these
+    // tests run on must not reach it.
+    Object.create(process, {
+      platform: { value: options.platform || process.platform },
+      env: { value: options.platform ? {} : withoutDesktop(process.env) },
+    }),
   );
   const [command] = ipcMain.listeners("command");
   const submit = (event, input, editor) =>

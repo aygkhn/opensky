@@ -156,6 +156,15 @@ test("the question names the action and shows the exact words", () => {
   );
 });
 
+test("the Super key has the name each system uses", () => {
+  const ask = (platform) =>
+    question({ step: press("meta+d"), kind: "unknown" }, tr, { platform })
+      .title;
+  assert.equal(ask("linux"), "Press Super + D?");
+  assert.equal(ask("win32"), "Press Win + D?");
+  assert.equal(ask("darwin"), "Press ⌘ D?");
+});
+
 test("Page Up and Page Down keep their two-word names in a question", () => {
   const ask = (text, platform) =>
     question({ step: press(text), kind: "unknown" }, tr, { platform }).title;

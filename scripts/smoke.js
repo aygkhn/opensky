@@ -1193,6 +1193,15 @@ app
       await run(`document.activeElement === ${reply}`),
       "Completion lost keyboard focus",
     );
+    // Bullets and blank lines between steps don't start the count again.
+    bar.webContents.send(
+      "ui",
+      "answering",
+      "1. Open\n   - The gear\n2. Choose\n\n3. Save\n24. Dezember",
+    );
+    await check(
+      `[...${reply}.querySelectorAll("ol")].map((l) => l.start + ":" + l.children.length).join() === "1:1,2:1,3:2"`,
+    );
     const lead = "See https://example.org first.";
     bar.webContents.send("ui", "answering", lead);
     await check(`${reply}.querySelector("a") !== null`);

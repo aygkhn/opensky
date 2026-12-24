@@ -1,5 +1,5 @@
 // Opt-in. Does Opensky do what somebody asked for? It gives the AI connected
-// through Codex a task in a small stand-in app and checks what happened there.
+// through Codex, or your own server, a task in a small stand-in app and checks what happened there.
 // The app lives in a hidden window. Nothing reads or controls the real desktop,
 // and only pictures of the stand-in and the requests in this folder are sent.
 // npm run test:understanding -- [task …]
@@ -11,6 +11,7 @@ const { setTimeout: wait } = require("node:timers/promises");
 const { Subscription } = require("../app/codex");
 const LocalVision = require("../app/local-vision");
 const { OnDevice, model } = require("../app/on-device");
+const { CustomGateway } = require("../app/vercel");
 const { upToNextLook } = require("../app/controls/guard");
 const { jpeg, compositorDetail } = require("../app/controls/detail");
 const { apps, tasks, style } = require("./understanding-apps");
@@ -27,6 +28,10 @@ const [programs, folder] = [
   process.env.OPENSKY_MODELS,
 ];
 const device = programs && new OnDevice({ programs, folder });
+// Or your own server, from the same settings the CLI reads.
+const { OPENSKY_CUSTOM_API_KEY: gatewayKey, OPENSKY_CUSTOM_BASE_URL: baseUrl } =
+  process.env;
+const gateway = !device && gatewayKey && baseUrl;
 const deadline = 90000;
 const codes = {
   enter: ["Enter", 13, "\r"],
@@ -129,8 +134,10 @@ async function attempt(win, task) {
   let epoch = 0;
   let turn;
   const started = performance.now();
-  const client = new (device ? LocalVision : Subscription)(null, {
-    provider: device ? "here" : "chatgpt",
+  const Client = device ? LocalVision : gateway ? CustomGateway : Subscription;
+  const client = new Client(gateway ? gatewayKey : null, {
+    provider: device ? "here" : gateway ? "custom" : "chatgpt",
+    baseUrl,
     model: device ? model.id : process.env.OPENSKY_MODEL,
     server: () => device.start(),
     language: "auto",
