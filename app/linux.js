@@ -464,6 +464,21 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
           button === "right" ? "3" : "1",
         ]);
     },
+    async drag(_, path) {
+      supported();
+      if (hypr) throw Error("Dragging isn’t available on Hyprland.");
+      const moves = path.flatMap(([x, y]) => [
+        ...["mousemove", "--sync", String(x), String(y)],
+        ...["sleep", "0.03"],
+      ]);
+      // One program holds the button, and lets go even if a move fails.
+      try {
+        await exec("xdotool", ["mousedown", "1", ...moves, "mouseup", "1"]);
+      } catch (error) {
+        await exec("xdotool", ["mouseup", "1"]).catch(() => {});
+        throw error;
+      }
+    },
     async scroll(dy) {
       supported();
       if (!dy) return;

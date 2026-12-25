@@ -93,6 +93,9 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       brands() {
         return [];
       }
+      titles() {
+        return [];
+      }
       async open(app, extra) {
         options.opened.push([app.name, extra]);
       }
@@ -233,6 +236,59 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   submit.stop = () => ipcMain.emit("stop", {});
   return submit;
 }
+
+test(
+  "a page that changed is looked at again by itself, three times at most",
+  { skip: process.platform !== "linux" },
+  async (t) => {
+    const asked = [];
+    let error = "Paused · The target changed. Ask again.";
+    let fails = 1;
+    class Client {
+      constructor(_, callbacks) {
+        this.done = callbacks.done;
+        this.fail = callbacks.error;
+      }
+      async ask(text) {
+        asked.push(text);
+        if (asked.length <= fails) throw Error(error);
+        this.done("ok");
+      }
+      interrupt() {}
+      close() {}
+    }
+    const submit = loadCommand(t, Client, {}, () => ({ x: 0, y: 0 }));
+    t.after(submit.stop);
+    // Only now. A module that is loaded meanwhile would keep these timers.
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const settle = async () => {
+      for (let i = 0; i < 6; i++) {
+        for (let j = 0; j < 20; j++) await tick();
+        t.mock.timers.tick(800);
+      }
+      for (let j = 0; j < 20; j++) await tick();
+    };
+    await submit({}, "Describe this picture");
+    await settle();
+    assert.equal(asked.length, 2);
+    assert.match(asked[1], /^Carry on with this request\..*picture$/);
+    assert.notEqual(submit.last()?.kind, "notice");
+
+    asked.length = 0;
+    fails = 9;
+    await submit({}, "Describe this picture");
+    await settle();
+    assert.equal(asked.length, 4, "it doesn't go on forever");
+    assert.equal(asked[3].match(/Carry on/g).length, 1);
+    assert.equal(submit.last().kind, "notice");
+
+    asked.length = 0;
+    error = "Paused · You took control";
+    await submit({}, "Describe this picture");
+    await settle();
+    assert.equal(asked.length, 1, "a person who took over is left alone");
+  },
+);
 
 test("a late typed command failure cannot stop its replacement", async (t) => {
   const attempts = [];

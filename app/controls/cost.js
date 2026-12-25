@@ -234,7 +234,10 @@ function cost(step, { item: target, app, platform = process.platform } = {}) {
   const { action } = step;
   if (action === "record") found.push("record");
   if (declared.includes(step.effect)) found.push(step.effect);
-  if (action === "click" || action === "double_click") {
+  // Dropping a file somewhere else moves it.
+  if (action === "click_drag" && target?.role === "listitem")
+    found.push("move");
+  if (["click", "double_click", "click_drag"].includes(action)) {
     const kind = named(item?.name);
     if (kind) found.push(kind);
     // Nothing on this computer or in the request says what this click does.

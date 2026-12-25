@@ -56,6 +56,7 @@ const {
 } = require("./languages");
 const {
   LocalCommands,
+  expectApps,
   folders,
   local,
   programs,
@@ -286,7 +287,13 @@ const misheard =
   "Spoken requests arrive as text from a small speech recognizer that often mishears words, even when the text looks fluent. If one makes little sense, read it aloud in the person's language and take what sounds alike and suits a request to a computer, such as “disk” for “disco”. If nothing fits well, say in one short sentence what you heard and ask them to repeat it. Never open a program, search or click on a guess.";
 // A whole command, so speech needs only a short pause after it.
 shortcuts.more = ownWords;
-if (installed) expectPrograms(() => installed.brands());
+if (installed) {
+  expectPrograms(() => installed.brands());
+  expectApps({
+    names: () => installed.titles(),
+    find: (name) => installed.titled(name)?.name,
+  });
+}
 expectCommands((text) => complete(text, shortcuts, config.language) === true);
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
@@ -370,7 +377,11 @@ const trace = (text, values) => {
 // a retry must never turn it into a plain click or a request to the AI.
 let request,
   acted = false;
+const carried =
+  "Carry on with this request. Part of it may already be done, so look at the screen first: ";
+let carries = 0;
 function rememberRequest(text) {
+  if (!text.startsWith(carried)) carries = 0;
   request = {
     text,
     number: numberCommand(text, numbers.active, config.language),
@@ -418,6 +429,8 @@ function problem(message) {
         : tr(message),
       right: { label: tr("OK"), act: "dismiss" },
     });
+  if (original === "Paused · The target changed. Ask again." && carriesOn())
+    return;
   if (original.startsWith("Paused · ") || original === "Cancelled")
     return end("notice", paused(tr(message)));
   end(
@@ -2332,6 +2345,10 @@ function restPointer() {
   pointerTimer = setTimeout(clearOverlay, 900);
 }
 async function openProgram(name) {
+  if (!Object.hasOwn(programs, name) && !folders.includes(name)) {
+    const app = installed.titled(name);
+    return void (await installed.open(app, await driver.startup?.()));
+  }
   if (folders.includes(name)) {
     const error = await shell.openPath(app.getPath(name));
     if (error) throw Error("Could not open the " + name + " folder.");
@@ -2443,6 +2460,7 @@ function doing({ action, text }) {
       click: "Clicking",
       double_click: "Clicking",
       right_click: "Clicking",
+      click_drag: "Dragging",
       type: "Typing",
       press: "Pressing keys",
       scroll: "Scrolling",
@@ -2544,6 +2562,10 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
       const again = ai && token === epoch && !reviewing();
       const ran = steps.slice(0, progress.index);
       const said = again && (await guard.lookAgain(error, ran));
+      // Which check it was. Never the words of a step.
+      const line = /\/(app\/.+?:\d+):\d+\)?$/m.exec(error.stack ?? "")?.[1];
+      const { action } = steps[progress.index] ?? {};
+      keepHeard(`(${error.message} · ${action} · ${line} · again: ${!!said})`);
       if (!said || token !== epoch) throw error;
       // What it learned about the steps before still counts.
       return [progress.result, said].filter(Boolean).join(" ");
@@ -2854,7 +2876,7 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
           background,
         });
     if (token !== epoch) throw Error("Cancelled");
-    if (windowOnly.active && a === "click" && !before.pressed)
+    if (windowOnly.active && a.startsWith("click") && !before.pressed)
       throw Error(unsupported);
     if (background && !before.pressed) throw Error(needsFocus);
     let arrived = false,
@@ -2898,7 +2920,22 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       const double = a === "double_click" ? 2 : 1;
       // Windows tells that a button went down, not how often.
       starts({ clicks: mac ? double : 1 });
-      await driver.click(place, a === "right_click" ? "right" : "left", double);
+      if (a === "click_drag") {
+        const path = s.path.map(([x, y]) => gridPoint(bounds, { x, y }));
+        const spots = compositor
+          ? path
+          : path.map((point) => screen.dipToScreenPoint(point));
+        await driver.drag(
+          place,
+          spots.map(({ x, y }) => [x, y]),
+        );
+        last = path.at(-1);
+      } else
+        await driver.click(
+          place,
+          a === "right_click" ? "right" : "left",
+          double,
+        );
       hand.at = performance.now();
       // Look once, so the next press counts by itself.
       driver.clicks?.();
@@ -2909,7 +2946,9 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
       if (localOnly) return;
       if (token !== epoch) throw Error("Cancelled");
       if (a === "move") return guard.hover(s, before);
-      const feedback = await guard.after(s, steps[index + 1], {
+      // A stroke shows along its whole path, not only where it started.
+      const done = a === "click_drag" ? { ...s, action: "drag" } : s;
+      const feedback = await guard.after(done, steps[index + 1], {
         arrived,
         settle: true,
         hand,
@@ -4057,7 +4096,31 @@ ipcMain.on("next", (event, act, updateRequest) => {
   }
   if (act.startsWith("setup:")) return setup.open(act.slice(6));
   if (act === "listen") return ui("listen");
-  if (act !== "retry" && act !== "carry") return;
+  if (act === "retry" || act === "carry") return resume(act);
+});
+// A page that was still loading, or one that never stands still, stops a step
+// before it's sent. Nothing happened, so do what Carry on does: the AI gets a new
+// picture, and every check starts over. Someone who took over isn't meant here.
+function carriesOn() {
+  if (
+    !linux ||
+    !request ||
+    request.inspect ||
+    request.number !== undefined ||
+    reviewing() ||
+    carries >= 3
+  )
+    return false;
+  carries++;
+  const at = epoch;
+  const mine = request;
+  status(tr("Looking at your screen"));
+  setTimeout(() => {
+    if (at === epoch && request === mine && !busy) resume("carry");
+  }, 700);
+  return true;
+}
+function resume(act) {
   // A stale retry for a local lesson must not reopen the microphone.
   if (lesson || request === null) return;
   // A live conversation has no words to repeat.
@@ -4087,11 +4150,11 @@ ipcMain.on("next", (event, act, updateRequest) => {
   return run(
     act === "retry" || local
       ? text
-      : "Carry on with this request. Part of it may already be done, so look at the screen first: " +
-          text,
+      : carried +
+          (text.startsWith(carried) ? text.slice(carried.length) : text),
     number,
   );
-});
+}
 // Opening a program needs neither the screen nor the mouse, so GNOME doesn't
 // have to share them first.
 const opensDirectly = (step) =>

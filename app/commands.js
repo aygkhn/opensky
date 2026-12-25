@@ -48,9 +48,15 @@ function appName(text) {
     .replace(/\.app$/, "");
   return Object.hasOwn(aliases, name) ? aliases[name] : name;
 }
+// Other programs of this computer, as its app menu names them.
+let menu = { names: () => [], find: () => undefined };
+function expectApps(apps) {
+  menu = apps;
+}
+const installedApp = (text) => menu.find(text.trim());
 // Keep the initial instructions and first-call correction in sync.
 const openHint =
-  "Use open only for listed app and folder names. It cannot search. For an unlisted app, use a clearly identified icon on the current screen or explain the limitation. Never substitute a different app. For a website, open browser, press primary+l, type its address and press enter.";
+  "Use open only for listed app and folder names, also installed ones. It cannot search. For an unlisted app, use a clearly identified icon on the current screen or explain the limitation. Never substitute a different app. For a website, open browser, press primary+l, type its address and press enter.";
 const shortcutHint =
   "Use press for one key or chord such as down, enter, primary+l or primary+c. Modifiers (primary for Cmd or Ctrl, ctrl, alt, shift, meta) cannot be pressed alone.";
 
@@ -283,6 +289,7 @@ const actions = [
   "click",
   "double_click",
   "right_click",
+  ...(process.platform === "linux" ? ["click_drag"] : []),
   "scroll",
   "press",
   "type",
@@ -296,6 +303,7 @@ const actions = [
 const { effects } = require("./controls/cost");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
+const maxPath = 80;
 const tool = {
   type: "function",
   name: "desktop",
@@ -323,6 +331,21 @@ const tool = {
                 "Literal typing, label, shortcut or app name: " +
                 appNames.join(", "),
             },
+            ...(process.platform === "linux" && {
+              path: {
+                type: "array",
+                minItems: 1,
+                maxItems: maxPath,
+                items: {
+                  type: "array",
+                  minItems: 2,
+                  maxItems: 2,
+                  items: number,
+                },
+                description:
+                  "Only for click_drag: the [x, y] points to drag through with the left button held, starting from x,y. One point is a straight drag, for a shape tool, a slider or selecting text. Many points draw a curve with a pencil or brush.",
+              },
+            }),
             dy: {
               type: "integer",
               minimum: -3000,
@@ -427,11 +450,18 @@ function modelSteps(steps, client, binding) {
 }
 function modelTool(client, zoomInstructions = "") {
   const refs = supportsReferences(client);
-  if (!refs && !zoomInstructions) return tool;
+  const others = menu.names();
+  if (!refs && !zoomInstructions && !others.length) return tool;
   const { steps } = tool.parameters.properties;
-  const { action } = steps.items.properties;
+  const { action, text } = steps.items.properties;
   const properties = {
     ...steps.items.properties,
+    ...(others.length && {
+      text: {
+        ...text,
+        description: `${text.description}. Also installed: ${others.join(", ")}`,
+      },
+    }),
     action: { ...action, enum: [...action.enum] },
   };
   if (zoomInstructions) properties.action.enum.push("zoom");
@@ -474,9 +504,9 @@ function validate(steps) {
         "open, type, press and label need text, up to 5000 characters.",
       );
     if (a === "open") {
-      const name = appName(s.text);
-      if (!appNames.includes(name))
-        throw new UnsupportedCommand("Unsupported app", openHint);
+      let name = appName(s.text);
+      if (!appNames.includes(name)) name = installedApp(s.text);
+      if (!name) throw new UnsupportedCommand("Unsupported app", openHint);
       s.text = name;
     }
     if (a === "press") {
@@ -484,6 +514,23 @@ function validate(steps) {
       if (!chordOnly.test(s.text))
         throw new UnsupportedCommand("Unsupported shortcut", shortcutHint);
     }
+    if (
+      a === "click_drag" &&
+      (![x, y].every(Number.isFinite) ||
+        !Array.isArray(s.path) ||
+        !s.path.length ||
+        s.path.length > maxPath ||
+        !s.path.every(
+          (point) =>
+            Array.isArray(point) &&
+            point.length === 2 &&
+            point.every((n) => Number.isFinite(n) && n >= 0 && n <= 1000),
+        ))
+    )
+      throw new InvalidPlan(
+        "Invalid path",
+        `Give click_drag x, y and a path of 1–${maxPath} [x, y] points from 0 to 1000.`,
+      );
     if (a === "scroll" && (!Number.isInteger(s.dy) || Math.abs(s.dy) > 3000))
       throw new InvalidPlan(
         "Invalid scroll amount",
@@ -554,6 +601,7 @@ module.exports = {
   referenceStep,
   modelSteps,
   modelTool,
+  expectApps,
   validate,
   validateModel,
   tool,

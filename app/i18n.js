@@ -256,6 +256,7 @@ const korean = {
   "Some access is off": "일부 권한이 꺼져 있습니다",
   "Moving the mouse": "마우스 이동 중",
   Clicking: "클릭 중",
+  Dragging: "드래그 중",
   Typing: "입력 중",
   "Pressing keys": "키 누르는 중",
   Scrolling: "스크롤 중",
@@ -761,6 +762,7 @@ const korean = {
   "Click “{name}”?": "“{name}”을(를) 클릭할까요?",
   "Double-click “{name}”?": "“{name}”을(를) 두 번 클릭할까요?",
   "Right-click “{name}”?": "“{name}”을(를) 마우스 오른쪽 버튼으로 클릭할까요?",
+  "Drag “{name}”?": "“{name}”을(를) 드래그할까요?",
   "Opensky will press {keys} in {app}.":
     "Opensky가 {app}에서 {keys} 키를 누릅니다.",
   "Opensky will press {keys}.": "Opensky가 {keys} 키를 누릅니다.",
@@ -1183,6 +1185,7 @@ const simplifiedChinese = {
   "Some access is off": "部分权限未打开",
   "Moving the mouse": "正在移动鼠标",
   Clicking: "正在点按",
+  Dragging: "正在拖动",
   Typing: "正在输入",
   "Pressing keys": "正在按键",
   Scrolling: "正在滚动",
@@ -1658,6 +1661,7 @@ const simplifiedChinese = {
   "Click “{name}”?": "点按“{name}”？",
   "Double-click “{name}”?": "双击“{name}”？",
   "Right-click “{name}”?": "右键点按“{name}”？",
+  "Drag “{name}”?": "拖动“{name}”？",
   "Opensky will press {keys} in {app}.": "Opensky 将在 {app} 中按下 {keys}。",
   "Opensky will press {keys}.": "Opensky 将按下 {keys}。",
   "Opensky will click “{name}” in {app}.":
@@ -2135,6 +2139,7 @@ const traditionalChinese = {
   "Some access is off": "部分權限未開啟",
   "Moving the mouse": "正在移動滑鼠",
   Clicking: "正在點按",
+  Dragging: "正在拖移",
   Typing: "正在輸入",
   "Pressing keys": "正在按鍵",
   Scrolling: "正在捲動",
@@ -2611,6 +2616,7 @@ const traditionalChinese = {
   "Click “{name}”?": "要按一下「{name}」嗎？",
   "Double-click “{name}”?": "要按兩下「{name}」嗎？",
   "Right-click “{name}”?": "要在「{name}」上按右鍵嗎？",
+  "Drag “{name}”?": "要拖移「{name}」嗎？",
   "Opensky will press {keys} in {app}.": "Opensky 會在 {app} 中按下 {keys}。",
   "Opensky will press {keys}.": "Opensky 會按下 {keys}。",
   "Opensky will click “{name}” in {app}.":
@@ -3135,6 +3141,7 @@ const turkish = {
   "Some access is off": "Bazı erişimler kapalı",
   "Moving the mouse": "Fareyi hareket ettiriyor",
   Clicking: "Tıklıyor",
+  Dragging: "Sürüklüyor",
   Typing: "Yazıyor",
   "Pressing keys": "Tuşlara basıyor",
   Scrolling: "Kaydırıyor",
@@ -3632,6 +3639,7 @@ const turkish = {
   "Click “{name}”?": "“{name}” tıklansın mı?",
   "Double-click “{name}”?": "“{name}” çift tıklansın mı?",
   "Right-click “{name}”?": "“{name}” sağ tıklansın mı?",
+  "Drag “{name}”?": "“{name}” sürüklensin mi?",
   "Opensky will press {keys} in {app}.":
     "Opensky {app} içinde {keys} tuşlarına basacak.",
   "Opensky will press {keys}.": "Opensky {keys} tuşlarına basacak.",

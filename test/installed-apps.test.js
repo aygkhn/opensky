@@ -81,6 +81,14 @@ test("speech recognition gets brand names, the well-known ones first", (t) => {
   ]);
   assert.deepEqual(apps.brands(), ["Firefox", "Postman", "Zebra Tool"]);
   assert.deepEqual(apps.brands(1), ["Firefox"]);
+  // The AI also gets the ones whose name is made of ordinary words.
+  const titles = apps.titles();
+  assert(titles.length > apps.brands().length);
+  assert(!titles.some((name) => name.startsWith("Wine")));
+  assert.equal(titles[0], "Firefox");
+  for (const name of titles) assert.equal(apps.titled(name)?.name, name);
+  assert.equal(apps.titled("no such program"), undefined);
+  assert.equal(apps.titled(""), undefined);
 });
 
 test("other requests that end in “aç” are not a program", (t) => {

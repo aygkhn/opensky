@@ -192,6 +192,10 @@ Opening Settings or pressing **Stop** ends sharing. The Google connection keeps 
 
 During the voice trial in setup, leaving the step, closing setup or pressing **Stop** cancels any pending request to start listening. The local speech service may finish loading. A late request from the trial can’t start a normal session.
 
+On Linux, the AI can also hold the left mouse button and drag, to draw, move a slider or select text. The start of a drag gets the same checks and questions as a click, and dragging an entry in a list asks as moving it does. Up to 8 strokes can follow each other without another answer from the AI. Each is checked on its own first. Stop lets go of the button.
+
+If a page changes before a step is sent, Opensky takes a new picture and carries on with your request by itself, up to three times. It asks again whatever it would have asked before. It never does this after you take over or when it can’t tell whether something worked.
+
 ### When Opensky starts
 
 On Mac and Windows, opening the bar turns on the microphone when speech is turned into text on your computer and you’ve already allowed the microphone. Hiding the bar turns it off. Your computer shows its own microphone sign while it’s on. Turn this off under **Settings → Voice → Start listening when Opensky opens**. If you set up an earlier version and it was off there, it stays off.
@@ -232,6 +236,8 @@ To repair an old entry, Opensky runs Apple’s `tccutil reset` when you press th
 ## Quicker answers
 
 With a compatible gateway, Opensky opens the connection while you’re still speaking, so the answer comes sooner. That request goes only to the address you set. It has no key, words, sound or picture.
+
+On Linux, the AI you chose gets the names in your app menu, up to 120, so that it can open any of them. It gets no files, versions or commands.
 
 On GNOME, a request to press something by name reads the names of the controls in the window in front through the desktop’s accessibility service. They stay on this computer and are not saved.
 

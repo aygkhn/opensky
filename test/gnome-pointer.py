@@ -486,6 +486,67 @@ class PointerCase(unittest.TestCase):
         return portal["GLib"].timeout_add.call_args.args[1]
 
 
+class DragTest(PointerCase):
+    def setUp(self):
+        super().setUp()
+        self.request["path"] = [[380, 100], [380, 140]]
+
+    def buttons(self):
+        return [
+            call.args[3]
+            for call in self.desktop.notify.call_args_list
+            if call.args[0] == "NotifyPointerButton"
+        ]
+
+    def drag(self):
+        self.frame((320, 100), 1.9)
+        self.desktop.drag(self.request, self.done, self.fail)
+        return portal["GLib"].timeout_add.call_args.args[1]
+
+    def test_the_button_is_held_along_the_whole_path(self):
+        step = self.drag()
+        self.assertEqual(self.buttons(), [1])
+        while step():
+            self.done.assert_not_called()
+        moves = [
+            call.args[3:]
+            for call in self.desktop.notify.call_args_list
+            if call.args[0] == "NotifyPointerMotionAbsolute"
+        ]
+        self.assertEqual(moves[-1], (380.0, 140.0))
+        self.assertIn((380.0, 100.0), moves)
+        self.assertGreaterEqual(len(moves), 10)
+        self.assertEqual(self.buttons(), [1, 0])
+        self.done.assert_called_once()
+
+    def test_stopping_lets_go_of_the_button(self):
+        step = self.drag()
+        self.assertTrue(step())
+        self.desktop.waiting = self.desktop.session = None
+        self.desktop.stop()
+        self.assertEqual(self.buttons(), [1, 0])
+        self.assertFalse(step())
+        self.done.assert_not_called()
+
+    def test_a_failed_move_lets_go_of_the_button(self):
+        step = self.drag()
+        self.desktop.travel = Mock(side_effect=RuntimeError("gone"))
+        with patch.dict(portal["Desktop"].drag.__globals__, {"describe": str}):
+            self.assertFalse(step())
+        self.assertEqual(self.buttons(), [1, 0])
+        self.fail.assert_called_once()
+
+    def test_nothing_is_pressed_off_target_or_for_a_path_off_the_screen(self):
+        self.frame((300, 100), 1.9)
+        with self.assertRaises(RuntimeError):
+            self.desktop.drag(self.request, self.done, self.fail)
+        self.request["path"] = [[900, 100]]
+        self.frame((320, 100), 1.95)
+        with self.assertRaises(RuntimeError):
+            self.desktop.drag(self.request, self.done, self.fail)
+        self.desktop.notify.assert_not_called()
+
+
 class InitialPointerTest(PointerCase):
     def test_zero_move_keeps_the_original_confirmation_deadline(self):
         self.frame((320, 100), 1.9)

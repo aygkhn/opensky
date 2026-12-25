@@ -50,14 +50,18 @@ function needsReview(step) {
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
+  ["type", "press", "scroll", "open", "drag"].includes(s.action);
 // The result of a click, scroll or app change cannot be the picture used to
 // choose a subsequent point. So a plan runs up to that click, and the AI looks
 // again before it decides about the rest.
 function upToNextLook(steps) {
-  let changes = false;
+  let changes = false,
+    drawing = true;
   const end = steps.findIndex((step) => {
-    if (changes && step.action.includes("click")) return true;
+    // A drawing takes many strokes, and only they change the picture. Each one
+    // is still compared and checked on its own, from after the one before it.
+    drawing &&= step.action === "click_drag";
+    if (changes && step.action.includes("click") && !drawing) return true;
     changes ||= mutates(step);
     return false;
   });
@@ -67,7 +71,9 @@ function upToNextLook(steps) {
     note: `Step ${end + 1} and later were not sent. A click needs a picture from after the last change. Inspect the new image and decide about the rest again.`,
   };
 }
-function signature({ action, x, y, dy, text }, item) {
+function signature({ action, x, y, dy, text, path }, item) {
+  // Two strokes can start at the same place.
+  if (action === "click_drag") return JSON.stringify([action, x, y, path]);
   if (action.includes("click")) {
     if (!item) {
       return Number.isFinite(x) && Number.isFinite(y)
@@ -1386,7 +1392,9 @@ class Guard {
       : step.action !== "scroll";
     // With nothing left to do, the AI looks next.
     const looking =
-      !more && (step.action === "press" || step.action.includes("click"));
+      !more &&
+      (["press", "drag"].includes(step.action) ||
+        step.action.includes("click"));
     // A selected tab can sit still above the previous document for several
     // frames. Use the full bounded wait before sharing the new document.
     const switchingTab =
@@ -1402,6 +1410,8 @@ class Guard {
       (looking ||
         scrolling ||
         field ||
+        // The next stroke is compared with the end of this one.
+        step.action === "drag" ||
         (local ? arrived || !same : opening || (!same && compared)))
     ) {
       const before = opening ? await observation.focus : null;

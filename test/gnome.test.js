@@ -281,6 +281,8 @@ test("share once, remember the permission and reuse the session", async () => {
   driver.portal.token = { load: () => "old", save: (t) => saved.push(t) };
   await Promise.all([driver.open(), driver.open()]);
   await Promise.all([driver.move({ x: 1, y: 2 }), driver.scroll(-250)]);
+  await driver.drag({ x: 1, y: 2 }, [[3, 4]]);
+  assert.throws(() => driver.drag({ x: 1, y: 2 }, [[3.5, 4]]), /coordinates/);
   assert.equal(fake.started.length, 1);
   assert.deepEqual(saved, ["next"]);
   assert.deepEqual(
@@ -289,6 +291,7 @@ test("share once, remember the permission and reuse the session", async () => {
       { op: "start", token: "old" },
       { op: "move", x: 1, y: 2 },
       { op: "scroll", steps: -3 },
+      { op: "drag", x: 1, y: 2, path: [[3, 4]] },
     ],
   );
   await assert.rejects(driver.move({ x: 1.5, y: 2 }), /coordinates/);

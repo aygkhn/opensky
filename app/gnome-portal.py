@@ -9,6 +9,7 @@ open. Nothing here needs root, a uinput device or a shell extension.
 import ctypes
 import importlib.util
 import json
+import math
 import os
 import re
 import sys
@@ -257,6 +258,7 @@ class Desktop:
         self.count = 0
         self.waiting = self.bar = None
         self.stopping = False
+        self.held = False  # The left button, during a drag.
 
     def call(self, interface, method, args, fds=False):
         if fds:
@@ -326,6 +328,10 @@ class Desktop:
         """
         if self.stopping:
             return
+        try:
+            self.hold(False)
+        except GLib.Error:
+            pass  # The session is gone, and its button with it.
         self.stopping = True
         if self.waiting:
             GLib.timeout_add(500, self.finish)
@@ -742,6 +748,75 @@ class Desktop:
             for state in (1, 0):
                 self.notify("NotifyPointerButton", "(oa{sv}iu)", button, state)
 
+    def drag(self, message, done, fail):
+        """Hold the left button along a path. It is let go whatever happens."""
+        here = (message["x"], message["y"])
+        points = [tuple(point) for point in message["path"]]
+        if self.pending_move is not None or not self.confirmed(here):
+            raise RuntimeError("Paused. The pointer moved off target.")
+        if not all(self.inside(point) for point in points):
+            raise RuntimeError("Paused. The path leaves the shared screen.")
+        length = sum(math.dist(a, b) for a, b in zip([here, *points], points))
+        # Small steps, or a drawing app sees one straight jump. Three seconds at
+        # most.
+        stride = max(10, length / 300)
+        ways = []
+        for a, b in zip([here, *points], points):
+            count = max(1, math.ceil(math.dist(a, b) / stride))
+            ways += [
+                (a[0] + (b[0] - a[0]) * i / count, a[1] + (b[1] - a[1]) * i / count)
+                for i in range(1, count + 1)
+            ]
+        self.hold(True)
+        at = here
+
+        def step():
+            nonlocal at
+            try:
+                if self.stopping or not self.held:
+                    return False
+                if ways:
+                    target = ways.pop(0)
+                    self.travel(at, target)
+                    at = target
+                    return True
+                self.hold(False)
+                # Later checks compare whole pixels.
+                self.target = points[-1]
+                done()
+            except Exception as error:
+                self.hold(False)
+                fail(describe(error))
+            return False
+
+        GLib.timeout_add(10, step)
+
+    def hold(self, down):
+        if down == self.held:
+            return
+        self.held = down
+        self.notify("NotifyPointerButton", "(oa{sv}iu)", BUTTONS["left"], int(down))
+
+    def travel(self, start, target):
+        self.requested = time.monotonic()
+        if self.scaled:
+            # See move(). While the button is down there's no time to ask where
+            # the pointer is, so count from the last point.
+            self.notify(
+                "NotifyPointerMotion",
+                "(oa{sv}dd)",
+                float(target[0] - start[0]),
+                float(target[1] - start[1]),
+            )
+        else:
+            self.notify(
+                "NotifyPointerMotionAbsolute",
+                "(oa{sv}udd)",
+                self.node,
+                float(target[0] - self.origin[0]),
+                float(target[1] - self.origin[1]),
+            )
+
     def scroll(self, message):
         self.notify(
             "NotifyPointerAxisDiscrete", "(oa{sv}ui)", 0, int(message["steps"])
@@ -798,6 +873,7 @@ COMMANDS = (
     "settle",
     "move",
     "click",
+    "drag",
     "scroll",
     "press",
     "typable",
@@ -860,6 +936,9 @@ def main():
                 raise RuntimeError("Screen sharing has not started.")
             if name == "move":
                 desktop.after_move(message, lambda: emit({"id": number}), fail)
+                return
+            if name == "drag":
+                desktop.drag(message, lambda: emit({"id": number}), fail)
                 return
             if name == "frame":
                 desktop.picture(

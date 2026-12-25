@@ -130,6 +130,7 @@ const ending = /'?(?:[yn]?[iu]|[yn]?[ae])$/u;
 // Programs people often ask for come first when only some names fit.
 const popular =
   /^(?:Firefox|WhatsApp|Telegram|Excel|Word|PowerPoint|Outlook|Microsoft Teams|Microsoft Edge|Visual Studio Code|Zoom|Postman|Obsidian|Steam|GIMP|Inkscape|Blender|KiCad|Discord|Slack|Spotify|Thunderbird|VLC|OBS Studio|Signal|Audacity|Krita)$/;
+const title = (name) => name.replace(/[\p{C}\s]+/gu, " ").trim();
 // Short names people say, where the menu has the full one.
 const short = { "vs code": "visual studio code", vscode: "visual studio code" };
 const hard = { b: "p", c: "c", d: "t", g: "k" };
@@ -239,6 +240,22 @@ class InstalledApps {
     return [...new Set(names)]
       .sort((a, b) => popular.test(b) - popular.test(a))
       .slice(0, limit);
+  }
+  // Names in the app menu, for the AI to choose from.
+  titles(limit = 120) {
+    const names = this.list().map((app) => title(app.name));
+    return [...new Set(names)]
+      .filter((name) => name.length > 1 && name.length <= 40)
+      .filter((name) => !/^Wine/.test(name))
+      .sort((a, b) => popular.test(b) - popular.test(a))
+      .slice(0, limit);
+  }
+  // The one it chose. Exactly that name comes first: "KiCad" isn't one of its
+  // tools.
+  titled(name) {
+    const text = plain(name);
+    const app = this.list().find((app) => plain(title(app.name)) === text);
+    return app ?? (text.length > 1 ? this.named({ name: text }) : undefined);
   }
   // The one program these words name. Two different programs are no answer.
   find(input) {
