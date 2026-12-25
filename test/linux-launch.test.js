@@ -192,7 +192,6 @@ function sourceArgs(script, env, platform = "linux") {
     "node:path": require("node:path"),
     "../app/gnome": require("../app/gnome"),
     // It has to be there before the app starts.
-    "./windows-helper": { build: () => assert.equal(calls.length, 0) },
     electron: "/fake/electron",
   };
   const directory = join(__dirname, "../scripts");

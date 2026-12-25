@@ -107,7 +107,7 @@ For a checkbox, switch, radio button, tab or expandable menu item, Opensky can k
 
 With each picture for a request, and again before it types, Opensky also asks the system which control has the keyboard. It keeps only a random or hashed identifier and a position, for any kind of control including a password field. This check never asks for the control’s name or text. The answer stays in memory on your computer and isn’t logged or sent.
 
-On Windows, Opensky reads and presses controls through a small program that comes with it, `opensky-controls.exe`. It’s built from [this source file](app/controls/windows-helper.cs) before each release and signed like the rest of the app. It starts without arguments, gets no settings or keys, and exchanges only short messages with Opensky. It opens no network connection and writes no files.
+On Windows, Opensky reads and presses controls through a small program that comes with it, `opensky-controls.exe`. It’s built from this source file before each release and signed like the rest of the app. It starts without arguments, gets no settings or keys, and exchanges only short messages with Opensky. It opens no network connection and writes no files.
 
 A read-only copy of it starts when the bar opens. It answers keyboard focus questions and can separately recheck a supported control at a given point in the foreground window. Each recheck reads the current window and control again. The helper can’t press a button. It looks only when asked and can stay ready between requests. Pending focus checks are cancelled when their request ends. The helper exits on **Stop**, when Opensky quits or after 10 minutes without work.
 
@@ -232,6 +232,8 @@ The installed app asks GitHub for public releases shortly after it starts and ev
 When there’s a new version, Opensky downloads it in the background without asking. It installs when you quit Opensky or press **Restart**, and never restarts by itself. If you turn updates off after a download, that version can still install when you quit on a Mac. A copy that can’t replace itself, such as the Windows ZIP or the Linux archive, only shows a link. **Check for updates** works either way and asks before it downloads.
 
 The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature, and Windows updates one from the same publisher. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
+
+A copy built with `scripts/install-linux.sh` instead asks GitHub’s API whether the fork’s `main` has commits newer than the one it was built from. When someone accepts the update, Opensky runs that script in the folder it was installed from. It pulls `main`, installs the locked npm packages without their install hooks and builds the app. Whoever can push to the fork can therefore change what runs on the computer, as with the first installation.
 
 ## Where keys and settings live
 

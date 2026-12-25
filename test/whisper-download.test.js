@@ -36,11 +36,9 @@ function build(t, replies, cached) {
     const mocks = {
       "../app/whisper": { model, modelDigest: digest(sample) },
       "./native-build": {
-        platform: "win32",
-        os: "win",
         folder: () => output,
         digest,
-        serverBuilds: (target) => serverBuilds(target, "win32", "x64"),
+        serverBuilds: (target) => serverBuilds(target, () => false),
         compile: resolve,
       },
       "node:timers/promises": { setTimeout: async (ms) => waits.push(ms) },

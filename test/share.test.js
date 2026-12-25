@@ -1,44 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
-// Load the Windows driver against a pretend user32.dll. Each test file runs
-// in its own process, so the platform override stays here.
-Object.defineProperty(process, "platform", { value: "win32" });
-let devices = [];
-let names = [];
-let monitor;
-
-const asked = [];
-const user32 = {
-  func: (signature) =>
-    signature.includes("EnumDisplayDevicesW")
-      ? (name, index, out, flags) => {
-          asked.push({ name, flags, size: out.readUInt32LE(0) });
-          if (index >= devices.length) return 0;
-          out.writeUInt32LE(devices[index], 324);
-          if (names[index]) out.write(names[index], 4, "utf16le");
-          return 1;
-        }
-      : signature.includes("GetMonitorInfoW")
-        ? (_, out) => {
-            if (!monitor) return 0;
-            assert.equal(out.readUInt32LE(0), 104);
-            monitor.rect.forEach((value, i) =>
-              out.writeInt32LE(value, 4 + i * 4),
-            );
-            out.write(monitor.name, 40, "utf16le");
-            return 1;
-          }
-        : () => 1,
-};
-const koffi = require.resolve("koffi");
-require.cache[koffi] = {
-  id: koffi,
-  filename: koffi,
-  loaded: true,
-  exports: { load: () => user32 },
-};
-const { primaryScreen, screenNumber } = require("../app/native");
 const { createShare, primarySource, WorkScreen } = require("../app/share");
 const { twoScreens } = require("../scripts/screen-fixture");
 
@@ -48,24 +10,6 @@ const later = () => {
   const promise = new Promise((...both) => ([resolve, reject] = both));
   return { promise, resolve, reject };
 };
-
-test("Windows says which screen number is the main one", () => {
-  const active = 1,
-    main = 5;
-  devices = [active, main];
-  assert.equal(primaryScreen(), 1);
-  assert.deepEqual(asked[0], { name: null, flags: 0, size: 840 });
-  devices = [main, active];
-  assert.equal(primaryScreen(), 0);
-  // A disconnected output keeps its number, as it does in the screen's name.
-  devices = [0, active, 0, main];
-  assert.equal(primaryScreen(), 3);
-  // Unknown, switched off or claimed twice: no answer is better than a guess.
-  for (const unclear of [[], [active, active], [4], [main, main]]) {
-    devices = unclear;
-    assert.equal(primaryScreen(), null);
-  }
-});
 
 test("the main screen is shared even when Windows leaves its name out", () => {
   const screens = [source("screen:0:0"), source("screen:1:0")];
@@ -384,49 +328,4 @@ test("a large X11 display ID can round across the 32-bit boundary", () => {
   const compact = source("screen:255:0", "4294967295");
   assert.equal(desktop.source([compact]), compact);
   assert.equal(desktop.source([source("screen:255:0", "4294967280")]), null);
-});
-
-test("the chosen secondary screen can be identified without DirectX in any source order", (t) => {
-  const main = { id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 } };
-  const left = {
-    id: 2,
-    bounds: { x: -2560, y: -360, width: 2560, height: 1440 },
-  };
-  const desktop = new WorkScreen({
-    getPrimaryDisplay: () => main,
-    getAllDisplays: () => [left, main],
-  });
-  desktop.choose(left.id);
-  const first = source("screen:0:0"),
-    second = source("screen:2:0");
-  devices = [5, 0, 1];
-  names = ["main", "inactive", "left"];
-  monitor = { rect: [-2560, -360, 0, 1080], name: "left" };
-  t.after(() => {
-    devices = names = [];
-    monitor = null;
-  });
-  const number = (display) => screenNumber(display.bounds);
-  for (const order of [
-    [first, second],
-    [second, first],
-  ])
-    assert.equal(desktop.source(order, number), second);
-  assert.equal(desktop.source([first], number), null);
-  assert.equal(desktop.source([first, second, second], number), null);
-  assert.equal(
-    desktop.source([source("screen:0:0", "1"), second], number),
-    null,
-  );
-  assert.equal(desktop.source([first, source("screen:2:extra")], number), null);
-  // A stale rectangle must never silently select a replacement display.
-  monitor.rect = [0, 0, 1920, 1080];
-  assert.equal(desktop.source([first, second], number), null);
-  monitor.rect = [-2560, -360, 0, 1080];
-  devices[2] = 0;
-  assert.equal(desktop.source([first, second], number), null);
-  devices[2] = 1;
-  devices[1] = 1;
-  names[1] = "left";
-  assert.equal(desktop.source([first, second], number), null);
 });

@@ -6,7 +6,6 @@ const os = require("node:os");
 const path = require("node:path");
 const { promisify } = require("node:util");
 const { folders, programs } = require("../commands");
-const { windowsApps, openWindowsApp } = require("../windows-apps");
 
 const folderNames = {
   desktop: "Desktop",
@@ -69,7 +68,6 @@ function createOpen({
   env = process.env,
   exec = promisify(execFile),
   run = spawn,
-  openApp = openWindowsApp,
 } = {}) {
   const mac = platform === "darwin";
   const launcher = launchers[platform] || "xdg-open";
@@ -89,9 +87,6 @@ function createOpen({
       else await detach(launcher, [dir], run);
       return;
     }
-    // The same allowlisted launcher as the app, so validate() and open agree.
-    if (platform === "win32" && windowsApps.includes(name))
-      return openApp(name);
     if (!Object.hasOwn(programs, name)) throw Error("Unsupported app");
     if (platform === "linux") return driver.launch(name);
     const target = programs[name][mac ? 0 : 1];

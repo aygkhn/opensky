@@ -39,39 +39,10 @@ test("a killed compiler stops the build before any binary or stamp is kept", (t)
   assert.deepEqual(fs.readdirSync(output), []);
 });
 
-test("Windows ARM builds use the portable Clang toolset and no x86 instructions", () => {
-  const { windowsOptions, serverBuilds } = require("../scripts/native-build");
-  const { programs } = require("../app/whisper");
-  const flags = windowsOptions("arm64");
-  assert.equal(flags[flags.indexOf("-A") + 1], "ARM64");
-  assert.equal(flags[flags.indexOf("-T") + 1], "ClangCL");
-  assert(flags.includes("-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded"));
-  for (const target of ["llama-server", "whisper-server"]) {
-    const arm = serverBuilds(target, "win32", "arm64");
-    assert.deepEqual(arm, {
-      [target + ".exe"]: ["-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16"],
-    });
-    // The x64 package keeps it beside its own programs.
-    assert.deepEqual(
-      Object.keys(serverBuilds(target, "win32", "arm64", true)),
-      [target + "-arm64.exe"],
-    );
-    const x64 = serverBuilds(target, "win32", "x64");
-    assert.deepEqual(x64[target + ".exe"], ["-DGGML_AVX2=ON"]);
-    if (target === "whisper-server") {
-      assert.deepEqual(Object.keys(arm), programs("win32", "arm64"));
-      assert.deepEqual(Object.keys(x64), programs("win32", "x64"));
-      assert(x64["whisper-server-compat.exe"].includes("-DGGML_AVX=OFF"));
-    } else assert.equal(Object.keys(x64).length, 1);
-    assert.deepEqual(serverBuilds(target, "darwin", "arm64"), { [target]: [] });
-  }
-});
-
 test("Linux adds a graphics build of Whisper only where it can be built", () => {
   const { serverBuilds } = require("../scripts/native-build");
   const { forGraphics } = require("../app/whisper");
-  const linux = (target, vulkan) =>
-    serverBuilds(target, "linux", "x64", false, () => vulkan);
+  const linux = (target, vulkan) => serverBuilds(target, () => vulkan);
   assert.deepEqual(linux("whisper-server", true), {
     "whisper-server": [],
     [forGraphics]: ["-DGGML_VULKAN=ON"],

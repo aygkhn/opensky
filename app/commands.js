@@ -1,7 +1,6 @@
 const { quickCommand, withoutTrailingPunctuation } = require("./languages");
 const { turkishCommand } = require("./turkish");
 const { shortcut } = require("./shortcuts");
-const { windowsApps } = require("./windows-apps");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
   calendar: ["Calendar", "outlookcal:"],
@@ -21,9 +20,6 @@ const programs = {
   notepad: ["TextEdit", "notepad.exe"],
 };
 const appNames = [...Object.keys(programs), ...folders];
-if (process.platform === "win32")
-  for (const name of windowsApps)
-    if (!appNames.includes(name)) appNames.push(name);
 // Names models often use for the same programs.
 const aliases = {
   safari: "browser",
@@ -194,9 +190,7 @@ function local(input, language, platform = process.platform) {
     const kind = open[2];
     if (
       (kind !== "app" && folders.includes(name)) ||
-      (kind !== "folder" &&
-        (Object.hasOwn(programs, name) ||
-          (platform === "win32" && windowsApps.includes(name))))
+      (kind !== "folder" && Object.hasOwn(programs, name))
     )
       return { action: "open", text: name };
   }

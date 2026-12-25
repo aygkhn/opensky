@@ -4,15 +4,7 @@ const fs = require("node:fs");
 const { join } = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
 const { model, modelDigest } = require("../app/whisper");
-const {
-  compile,
-  folder,
-  digest,
-  os,
-  platform,
-  ported,
-  serverBuilds,
-} = require("./native-build");
+const { compile, folder, digest, serverBuilds } = require("./native-build");
 
 const source = {
   url: "https://github.com/ggml-org/whisper.cpp",
@@ -67,13 +59,9 @@ async function download(output) {
 }
 
 async function main() {
-  if (!os && platform !== "linux") {
-    console.log("Speech recognition isn’t packaged for this system.");
-    return;
-  }
   const output = folder("whisper");
   // Both programs read the same model.
-  if (!ported) await download(output);
+  await download(output);
   compile({
     name: "Speech recognition",
     source,

@@ -2,6 +2,9 @@
 # Build Opensky from this folder and install it for the current user.
 #   scripts/install-linux.sh            install what is checked out
 #   scripts/install-linux.sh --update   get the fork’s main first
+#   scripts/install-linux.sh --prepare  the same, but only build it
+#   scripts/install-linux.sh --swap PID
+#     install what was built once that Opensky has closed, and open it
 #   scripts/install-linux.sh --better-voice
 #     only add a bigger speech model (190 MB), slower but better at Turkish
 set -euo pipefail
@@ -23,15 +26,32 @@ if [ "${1:-}" = --better-voice ]; then
   exit 0
 fi
 
-if [ "${1:-}" = --update ]; then
+# A failed copy or build leaves the installed one working.
+swap() {
+  rm -rf "$place.old"
+  if [ -e "$place" ]; then mv "$place" "$place.old"; fi
+  mv "$place.new" "$place"
+  rm -rf "$place.old"
+}
+
+if [ "${1:-}" = --swap ]; then
+  for _ in {1..150}; do
+    [ -d "/proc/$2" ] || break
+    sleep 0.2
+  done
+  [ ! -d "/proc/$2" ] || exit 1
+  if [ -x "$place.new/opensky" ]; then swap; fi
+  exec "$place/opensky"
+fi
+
+if [ "${1:-}" = --update ] || [ "${1:-}" = --prepare ]; then
   if [ -n "$(git status --porcelain)" ]; then
     echo "There are changes here that aren't committed. Nothing was updated." >&2
     exit 1
   fi
   git switch --quiet main
-  before=$(git rev-parse HEAD)
   git pull --ff-only origin main
-  if [ "$before" = "$(git rev-parse HEAD)" ] && [ -x "$place/opensky" ]; then
+  if grep -qsF "\"$(git rev-parse HEAD)\"" "$place/resources/source.json"; then
     echo "Opensky is up to date."
     exit 0
   fi
@@ -42,14 +62,23 @@ npm ci --ignore-scripts
 node scripts/whisper.js
 npx --no-install electron-builder --linux dir --x64 --publish never
 
-# Copy next to the old one and swap, so a failed copy leaves it working.
 mkdir -p "$(dirname "$place")" "$HOME/.local/bin" "$target/applications"
 rm -rf "$place.new"
 cp -r dist/linux-unpacked "$place.new"
-rm -rf "$place.old"
-if [ -e "$place" ]; then mv "$place" "$place.old"; fi
-mv "$place.new" "$place"
-rm -rf "$place.old"
+# Where the app looks for updates, and what it was built from.
+node -e '
+  const [file, commit, origin] = process.argv.slice(1);
+  const repository = origin.replace(/\.git$/, "").match(/[^/:]+\/[^/]+$/)?.[0];
+  require("node:fs").writeFileSync(
+    file,
+    JSON.stringify({ commit, repository, folder: process.cwd() }) + "\n",
+  );
+' "$place.new/resources/source.json" "$(git rev-parse HEAD)" "$(git remote get-url origin)"
+if [ "${1:-}" = --prepare ]; then
+  echo "Built. Restart Opensky to use it."
+  exit 0
+fi
+swap
 
 link="$HOME/.local/bin/opensky"
 if [ -e "$link" ] && [ ! -L "$link" ]; then

@@ -96,7 +96,6 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       frontWindow: options.frontWindow,
       frontApp: () => null,
     });
-    stub("../app/controls/window-mac", options.macSource);
   }
   stub("../app/providers", {
     takeProviderEnvironment: () => ({}),
@@ -972,7 +971,7 @@ test("Look again can inspect a model result but cannot execute more desktop acti
   assert.match(inputs[1], /without taking any action/);
 });
 
-for (const platform of ["darwin", "win32", "linux"]) {
+for (const platform of ["linux"]) {
   test(
     platform +
       " window selection binds the pre-shortcut foreground identity and native geometry",
@@ -1014,8 +1013,6 @@ for (const platform of ["darwin", "win32", "linux"]) {
           access,
           scale: () => scale,
           frontWindow: () => pid + ":" + generation,
-          macSource: (owner, rect) =>
-            owner === pid && rect === frame ? "941" : null,
         },
       );
       t.after(submit.stop);

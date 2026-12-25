@@ -6,120 +6,37 @@ const { tmpdir } = require("node:os");
 const { join } = require("node:path");
 const { verifyPrograms } = require("../scripts/verify-programs");
 const { files, forGraphics, model } = require("../app/whisper");
-const { program } = require("../app/on-device");
-const { helperFile } = require("../app/controls/windows");
 const { build } = require("../package.json");
 
 const digest = createHash("sha256").update("model").digest("hex");
-for (const [platform, key, arch] of [
-  ["darwin", "mac", "arm64"],
-  ["win32", "win", "x64"],
-  ["win32", "win", "arm64"],
-  ["linux", "linux", "x64"],
-]) {
-  const folders = {
-    whisper: files(platform, arch),
-    ...(key !== "linux" && { llama: [program(platform), "LICENSE"] }),
-    ...(key === "win" && { controls: [helperFile] }),
-  };
-  test(`${key} ${arch} packages only the expected speech and model files`, (t) => {
-    const root = fs.mkdtempSync(join(tmpdir(), "opensky-programs-"));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const check = () => verifyPrograms(root, platform, arch, digest);
-    for (const [name, expected] of Object.entries(folders)) {
-      fs.mkdirSync(join(root, name));
-      for (const file of expected)
-        fs.writeFileSync(
-          join(root, name, file),
-          file === model ? "model" : "fixture",
-        );
-    }
-    check();
-    if (key === "win" && arch === "arm64") {
-      const extra = join(root, "whisper", "whisper-server-compat.exe");
-      fs.writeFileSync(extra, "x64");
-      assert.throws(check, /Unexpected file/);
-      fs.unlinkSync(extra);
-    }
-    for (const [name, expected] of Object.entries(folders)) {
-      const stale = join(root, name, "old-server");
-      fs.writeFileSync(stale, "fixture");
-      assert.throws(check, /Unexpected file in/);
-      fs.unlinkSync(stale);
-      const needed = join(root, name, expected[0]);
-      fs.unlinkSync(needed);
-      assert.throws(check, /Missing (?:whisper|llama|controls) component/);
-      fs.writeFileSync(needed, "fixture");
-    }
-    fs.writeFileSync(join(root, "whisper", model), "other");
-    assert.throws(check, /does not match its checksum/);
-  });
-  test(`${key} ${arch} has a package rule for every native file`, () => {
-    for (const { to, filter } of build[key].extraResources.filter(
-      (rule) => rule.to,
-    )) {
-      const allowed =
-        key === "win" && arch === "arm64"
-          ? filter.filter((name) => name !== "whisper-server-compat.exe")
-          : filter;
-      const own = (name) => name.endsWith("-arm64.exe");
-      assert.deepEqual(
-        allowed.filter((name) => !own(name) && name !== forGraphics).sort(),
-        [...folders[to]].sort(),
-      );
-      assert.deepEqual(
-        allowed.filter(own),
-        key === "win" && to !== "controls" ? [to + "-server-arm64.exe"] : [],
-      );
-    }
-  });
-}
+const expected = files("linux", "x64");
 
-test("the Windows package can carry programs for Windows on ARM", (t) => {
+test("the package holds only the expected speech files", (t) => {
   const root = fs.mkdtempSync(join(tmpdir(), "opensky-programs-"));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const put = (folder, file) => {
-    fs.mkdirSync(join(root, folder), { recursive: true });
-    fs.writeFileSync(
-      join(root, folder, file),
-      file === model ? "model" : "fixture",
-    );
-  };
-  for (const file of files("win32", "x64")) put("whisper", file);
-  for (const file of [program("win32"), "LICENSE"]) put("llama", file);
-  put("controls", helperFile);
-  const check = (arch) => verifyPrograms(root, "win32", arch, digest);
-  assert.deepEqual(check("x64"), []);
-  put("whisper", "whisper-server-arm64.exe");
-  put("llama", "llama-server-arm64.exe");
-  assert.deepEqual(check("x64"), [
-    join("whisper", "whisper-server-arm64.exe"),
-    join("llama", "llama-server-arm64.exe"),
-  ]);
-  // An ARM package has them in the usual place.
-  fs.unlinkSync(join(root, "whisper", "whisper-server-compat.exe"));
-  assert.throws(
-    () => check("arm64"),
-    /Unexpected file in whisper: whisper-server-arm64\.exe/,
-  );
-  put("whisper", "whisper-server-compat.exe");
-  put("controls", "opensky-controls-arm64.exe");
-  assert.throws(() => check("x64"), /Unexpected file in controls/);
+  const file = (name) => join(root, "whisper", name);
+  const check = () => verifyPrograms(root, "x64", digest);
+  assert.throws(check, /Missing whisper component/);
+  fs.mkdirSync(join(root, "whisper"));
+  for (const name of expected)
+    fs.writeFileSync(file(name), name === model ? "model" : "fixture");
+  check();
+  // The graphics build is optional.
+  fs.writeFileSync(file(forGraphics), "fixture");
+  check();
+  fs.writeFileSync(file("old-server"), "fixture");
+  assert.throws(check, /Unexpected file in whisper: old-server/);
+  fs.unlinkSync(file("old-server"));
+  fs.unlinkSync(file(expected[0]));
+  assert.throws(check, /Missing whisper component/);
+  fs.writeFileSync(file(expected[0]), "fixture");
+  fs.writeFileSync(file(model), "other");
+  assert.throws(check, /does not match its checksum/);
 });
 
-test("Windows rejects an emulated helper even if its filename is correct", () => {
-  const { verifyMachine } = require("../scripts/verify-programs");
-  const header = Buffer.alloc(256);
-  header.write("MZ");
-  header.writeUInt32LE(128, 0x3c);
-  header.write("PE\0\0", 128);
-  header.writeUInt16LE(0x8664, 132);
-  assert.throws(() => verifyMachine(header, "arm64"), /arm64/);
-  verifyMachine(header, "x64");
-  header.writeUInt16LE(0xaa64, 132);
-  verifyMachine(header, "arm64");
-  assert.throws(() => verifyMachine(header, "x64"), /x64/);
-  assert.throws(() => verifyMachine(header.subarray(0, 133), "arm64"), /arm64/);
-  header.writeUInt32LE(0xffffffff, 0x3c);
-  assert.throws(() => verifyMachine(header, "arm64"), /arm64/);
+test("every speech file has a package rule", () => {
+  const { filter } = build.linux.extraResources.find(
+    (rule) => rule.to === "whisper",
+  );
+  assert.deepEqual([...filter].sort(), [...expected, forGraphics].sort());
 });

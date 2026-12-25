@@ -55,7 +55,6 @@ const {
   whisperLanguage,
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
-const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -112,6 +111,7 @@ const { Setup } = require("./setup-window");
 const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
 const { Updates } = require("./updates");
+const { SourceUpdates, readSource } = require("./source-updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds, trim, watchDisplays } = require("./bar-bounds");
 const {
@@ -719,7 +719,9 @@ const permissionState = () =>
     driver.gnome,
   );
 const login = new Login({ app });
-const updates = new Updates({
+const source = app.isPackaged && readSource();
+const updates = new (source ? SourceUpdates : Updates)({
+  ...(source && { source }),
   tr,
   app,
   shell,
@@ -805,8 +807,16 @@ function tellNews() {
         }
       : {
           title: tr("Opensky {version} is available", { version }),
-          text: tr("This copy can’t update itself. Download the new one."),
-          right: { label: tr("View release"), act: "update:page" },
+          text: source
+            ? tr(
+                "Current version {version}. Download the update now? You’ll choose when to restart.",
+                { version: updates.current },
+              )
+            : tr("This copy can’t update itself. Download the new one."),
+          right: {
+            label: tr(source ? "Download update" : "View release"),
+            act: "update:page",
+          },
         }),
     close: "update:later",
     left: { label: tr("Later"), act: "update:later" },
@@ -2255,8 +2265,6 @@ async function openProgram(name) {
     await driver.launch(name);
     return;
   }
-  if (process.platform === "win32" && windowsApps.includes(name))
-    return openWindowsApp(name);
   const target = programs[name][mac ? 0 : 1];
   if (mac) {
     await promisify(execFile)("/usr/bin/open", ["-a", target]);

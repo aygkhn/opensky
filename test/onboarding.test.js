@@ -344,20 +344,6 @@ test("declining the native prompt does not bounce the user into Settings", async
   );
 });
 
-test("Mac builds include microphone usage text and an audio-input entitlement for app and helpers", () => {
-  const { readFileSync } = require("node:fs");
-  const { join } = require("node:path");
-  const { mac } = require("../package.json").build;
-  assert.ok(mac.extendInfo.NSMicrophoneUsageDescription);
-  for (const file of [mac.entitlements, mac.entitlementsInherit]) {
-    const plist = readFileSync(join(__dirname, "..", file), "utf8");
-    assert.match(
-      plist,
-      /<key>com\.apple\.security\.device\.audio-input<\/key>\s*<true\s*\/>/,
-    );
-  }
-});
-
 test("an old Mac permission is removed once, and only for this app", async () => {
   const plist = (id) =>
     `<dict><key>CFBundleIdentifier</key>\n\t<string>${id}</string></dict>`;

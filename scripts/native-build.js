@@ -6,17 +6,12 @@ const fs = require("node:fs");
 const { availableParallelism, tmpdir } = require("node:os");
 const { join } = require("node:path");
 
-const { forArm, forGraphics } = require("../app/whisper");
+const { forGraphics } = require("../app/whisper");
 
 const project = join(__dirname, "..");
 const recipe = join(project, "packaging", "servers");
 const { platform } = process;
-// The Windows app is x64. It also carries programs for Windows on ARM, which
-// `npm run servers:arm64` builds on the same x64 machine.
-const ported = platform === "win32" && process.argv.includes("--arm64");
-const arch = ported ? "arm64" : process.arch;
-// These match electron-builder's ${os} and ${arch}.
-const os = { darwin: "mac", win32: "win" }[platform];
+const { arch } = process;
 const digest = (data) => createHash("sha256").update(data).digest("hex");
 function run(program, args, cwd) {
   const { status, signal, error } = spawnSync(program, args, {
@@ -25,7 +20,7 @@ function run(program, args, cwd) {
   });
   if (error?.code === "ENOENT")
     throw Error(
-      `${program} is required to build Opensky's servers. Install Git, CMake and a C++ toolchain (Xcode Command Line Tools or Visual Studio Build Tools).`,
+      `${program} is required to build Opensky's servers. Install Git, CMake and a C++ toolchain.`,
     );
   if (error) throw error;
   if (signal) throw Error(`${program} stopped by ${signal}.`);
@@ -39,26 +34,6 @@ const shared = [
   "-DGGML_OPENMP=OFF",
   "-DGGML_CCACHE=OFF",
 ];
-const mac = [
-  "-DCMAKE_OSX_ARCHITECTURES=" + (arch === "x64" ? "x86_64" : arch),
-  "-DCMAKE_OSX_DEPLOYMENT_TARGET=13.0",
-  "-DGGML_METAL=ON",
-  "-DGGML_METAL_EMBED_LIBRARY=ON",
-];
-// A clean Windows install has no Visual C++ runtime, so link it in.
-function windowsOptions(cpu) {
-  // With GGML_NATIVE off, ggml's ARM backend requires Clang. Do not enable
-  // host-specific instructions just to let MSVC build it.
-  if (cpu !== "x64" && cpu !== "arm64") throw Error("Unsupported Windows CPU.");
-  return [
-    "-A",
-    cpu === "arm64" ? "ARM64" : "x64",
-    ...(cpu === "arm64" ? ["-T", "ClangCL"] : []),
-    "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
-    "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
-  ];
-}
-
 // What the graphics build needs. Without it, speech uses the processor.
 function hasVulkan() {
   const found = (...command) =>
@@ -68,49 +43,21 @@ function hasVulkan() {
     found("pkg-config", "--exists", "vulkan", "SPIRV-Headers")
   );
 }
-function serverBuilds(
-  target,
-  system = platform,
-  cpu = arch,
-  beside = ported,
-  vulkan = hasVulkan,
-) {
-  if (system === "linux" && target === "whisper-server" && vulkan())
+function serverBuilds(target, vulkan = hasVulkan) {
+  if (target === "whisper-server" && vulkan())
     return { [target]: [], [forGraphics]: ["-DGGML_VULKAN=ON"] };
-  if (system !== "win32") return { [target]: [] };
-  const file = beside ? forArm(target + ".exe") : target + ".exe";
-  // Without these the private model needs about 60% longer. An older processor
-  // that lacks them moves on to the x64 programs.
-  if (cpu === "arm64")
-    return { [file]: ["-DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod+fp16"] };
-  const builds = { [file]: ["-DGGML_AVX2=ON"] };
-  if (target === "whisper-server") {
-    // Older x64 PCs can fall back after an unsupported instruction.
-    builds["whisper-server-compat.exe"] = [
-      "-DGGML_AVX=OFF",
-      "-DGGML_AVX2=OFF",
-      "-DGGML_BMI2=OFF",
-      "-DGGML_FMA=OFF",
-      "-DGGML_F16C=OFF",
-    ];
-  }
-  return builds;
+  return { [target]: [] };
 }
 
 // builds: what to call each program and the flags it needs.
 function compile({ name, source, target, flags, builds, output }) {
   const options = [
     ...shared,
-    ...(platform === "win32"
-      ? windowsOptions(arch)
-      : platform === "darwin"
-        ? mac
-        : []),
     "-DOPENSKY_TARGET=" + target,
     "-DCMAKE_PROJECT_INCLUDE=" + join(recipe, "parent.cmake"),
     ...flags,
   ];
-  const stamp = join(output, ported ? ".build-arm64" : ".build");
+  const stamp = join(output, ".build");
   const id = digest(
     JSON.stringify([source, options.slice(0, -1 - flags.length), flags]) +
       JSON.stringify(builds) +
@@ -145,22 +92,12 @@ function compile({ name, source, target, flags, builds, output }) {
         // memory of a small computer.
         ...["--target", target, "--parallel", String(availableParallelism())],
       ]);
-      const exe = target + (platform === "win32" ? ".exe" : "");
       const built = [
-        join(dir, "bin", "Release", exe),
-        join(dir, "bin", exe),
+        join(dir, "bin", "Release", target),
+        join(dir, "bin", target),
       ].find(fs.existsSync);
-      if (!built) throw Error("CMake did not produce " + exe + ".");
-      if (platform === "win32") {
-        const runtime = fs
-          .readFileSync(built)
-          .toString("latin1")
-          .match(/\b(?:msvcp|vcruntime|vcomp|libomp)\d+[\w.]*\.dll/i);
-        if (runtime)
-          throw Error(
-            file + " needs " + runtime[0] + ", missing on clean PCs.",
-          );
-      } else run("strip", ["-x", built]);
+      if (!built) throw Error("CMake did not produce " + target + ".");
+      run("strip", ["-x", built]);
       fs.copyFileSync(built, join(output, file));
     }
     fs.copyFileSync(join(checkout, "LICENSE"), join(output, "LICENSE"));
@@ -171,18 +108,8 @@ function compile({ name, source, target, flags, builds, output }) {
   console.log(name + " built in " + output);
 }
 function folder(name) {
-  const cpu = ported ? "x64" : arch;
-  const output = join(project, "vendor", name, (os || platform) + "-" + cpu);
+  const output = join(project, "vendor", name, platform + "-" + arch);
   fs.mkdirSync(output, { recursive: true });
   return output;
 }
-module.exports = {
-  compile,
-  folder,
-  digest,
-  os,
-  platform,
-  ported,
-  windowsOptions,
-  serverBuilds,
-};
+module.exports = { compile, folder, digest, platform, serverBuilds };

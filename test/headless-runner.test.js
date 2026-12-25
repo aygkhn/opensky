@@ -6,7 +6,6 @@ const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
 const { createOpen, linuxFolder } = require("../app/headless/open");
-const { windowsApps } = require("../app/windows-apps");
 
 const bounds = { x: 100, y: 50, width: 1280, height: 800 };
 
@@ -480,20 +479,6 @@ test("Windows rechecks keyboard focus after the final asynchronous verification"
       assert.deepEqual(d.log, []);
     }
   }
-});
-
-test("Windows opens allowlisted apps with the app's launcher", async () => {
-  const opened = [];
-  const open = createOpen({
-    platform: "win32",
-    openApp: async (name) => opened.push(name),
-  });
-  for (const name of windowsApps) await open(name);
-  assert.deepEqual(opened, windowsApps);
-  await assert.rejects(
-    createOpen({ platform: "linux" })("edge"),
-    /Unsupported app/,
-  );
 });
 
 function fakeSpawn(calls) {

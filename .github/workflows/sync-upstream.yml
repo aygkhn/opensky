@@ -1,6 +1,7 @@
 name: Follow the original project
 
-# Merge new work from saadkamal/opensky into this fork once the tests pass.
+# Merge new work from saadkamal/opensky into this fork once the tests pass,
+# without its files for Mac and Windows.
 # Anything that needs a person, such as a conflict, opens an issue instead.
 on:
   schedule:
@@ -35,14 +36,9 @@ jobs:
           upstream=$(git rev-parse FETCH_HEAD)
           echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
           echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          if git merge-base --is-ancestor "$upstream" HEAD; then
-            echo "result=current" >> "$GITHUB_OUTPUT"
-          elif git merge --no-edit -m "Merge saadkamal/opensky ${upstream:0:9}" "$upstream"; then
-            echo "result=merged" >> "$GITHUB_OUTPUT"
-          else
-            git merge --abort
-            echo "result=conflict" >> "$GITHUB_OUTPUT"
-          fi
+          result=$(scripts/merge-upstream.sh "$upstream")
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          [ "$result" != conflict ] || echo "::warning::The new work conflicts with this fork."
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: steps.merge.outputs.result == 'merged'
         with:
@@ -54,7 +50,7 @@ jobs:
           npm run check
           xvfb-run -a npm run smoke
 
-  # Repeats the same merge without running any of it, then pushes.
+  # Repeats the same merge without running any of the new code, then pushes.
   publish:
     needs: test
     if: needs.test.outputs.result == 'merged'

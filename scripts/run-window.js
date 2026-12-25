@@ -6,10 +6,7 @@ const { join, resolve } = require("node:path");
 const { spawnSync } = require("node:child_process");
 const { usesX11Overlay } = require("../app/gnome");
 const name = process.argv[2];
-if (name === "windows-arrows" || name === "windows-readback")
-  require("./windows-arrow-fixture").checkRunner(process);
-else if (name === "x11-capture")
-  require("./x11-capture").checkXvfb(process.env);
+if (name === "x11-capture") require("./x11-capture").checkXvfb(process.env);
 else if (
   !["desktop-bench-window", "browser-smoke", "check-scroll-pictures"].includes(
     name,

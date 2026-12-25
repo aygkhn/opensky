@@ -57,7 +57,7 @@ Keep the executable and its resources together. Add `~/.local/bin` to your deskt
 
 ### From this fork, on Fedora or another distribution
 
-`scripts/install-linux.sh` builds the checked-out source, with its own Whisper, and installs it in `~/.local/opt/opensky` with a menu entry. `scripts/install-linux.sh --update` first gets the fork’s `main`, where [a daily job](../.github/workflows/sync-upstream.yml) merges the original project once the tests pass. `scripts/install-linux.sh --better-voice` adds a bigger speech model, slower but better at languages such as Turkish. On Fedora, install what the build needs first:
+`scripts/install-linux.sh` builds the checked-out source, with its own Whisper, and installs it in `~/.local/opt/opensky` with a menu entry. `scripts/install-linux.sh --update` first gets the fork’s `main`, where [a daily job](../.github/workflows/sync-upstream.yml) merges the original project once the tests pass, without its Mac and Windows files. The installed app looks at the same `main` for updates. When you accept one, it builds it in this folder, which takes a few minutes, and restarts when you say so. `scripts/install-linux.sh --better-voice` adds a bigger speech model, slower but better at languages such as Turkish. On Fedora, install what the build needs first:
 
 ```bash
 sudo dnf install nodejs npm git cmake gcc-c++ python3-gobject xdg-desktop-portal-gnome
