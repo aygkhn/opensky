@@ -252,6 +252,13 @@ function setupHandler(name, fn) {
 const shortcuts = new LocalCommands();
 const installed = linux && new InstalledApps();
 const system = new System({ locale: () => locale });
+// Chromium turns the computer's own microphone level down after a loud sound
+// and leaves it there for every program. Its gain on our copy is enough.
+if (linux)
+  app.commandLine.appendSwitch(
+    "disable-features",
+    "WebRtcAllowInputVolumeAdjustment",
+  );
 let speaksTurkish = false;
 // A whole command, so speech needs only a short pause after it.
 shortcuts.more = ownWords;
@@ -3574,6 +3581,7 @@ async function startListening(requested, automatic) {
       if (automatic) return Promise.reject(Error("Cancelled"));
       throw error;
     });
+  if (linux) await system.hear().catch(() => {});
   if (requested !== epoch) return;
   request = undefined;
   driver.beginInput?.();

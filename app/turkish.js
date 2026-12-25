@@ -346,6 +346,12 @@ const names = {
   fotoğraflar: "pictures",
   videolar: "videos",
   chrome: "chrome",
+  "google chrome": "chrome",
+  // How Whisper writes it when it hears a Turkish speaker.
+  krom: "chrome",
+  kırom: "chrome",
+  chrom: "chrome",
+  crome: "chrome",
   spotify: "spotify",
   slack: "slack",
   discord: "discord",

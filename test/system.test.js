@@ -77,3 +77,27 @@ test("the time comes from this computer", async () => {
   assert.match((await run("date"))[0], /25 Aralık 2026 Cuma/);
   assert.deepEqual(calls, []);
 });
+
+test("a microphone left almost silent is raised, and any other is left alone", async () => {
+  const hear = async (said) => {
+    const calls = [];
+    const system = new System({
+      exec: (program, args, _, done) => {
+        calls.push([program, ...args].join(" "));
+        done(null, said);
+      },
+    });
+    return [await system.hear(), calls.slice(1)];
+  };
+  assert.deepEqual(await hear("Volume: 0.08\n"), [
+    true,
+    ["wpctl set-volume @DEFAULT_AUDIO_SOURCE@ 0.7"],
+  ]);
+  for (const said of [
+    "Volume: 0.30\n",
+    "Volume: 1.00\n",
+    "Volume: 0.08 [MUTED]\n",
+    "",
+  ])
+    assert.deepEqual(await hear(said), [false, []]);
+});

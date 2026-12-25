@@ -175,3 +175,15 @@ test("a Turkish sentence is over at its verb", () => {
   ])
     assert.equal(finished(text), false, text);
 });
+
+test("Chrome is Chrome however Whisper spells it", () => {
+  for (const said of [
+    "Chrome aç",
+    "Krom aç.",
+    "Krom'u aç",
+    "Kromu açar mısın?",
+    "Crome aç",
+    "Google Chrome'u aç",
+  ])
+    assert.deepEqual(step(said), { action: "open", text: "chrome" }, said);
+});

@@ -6,6 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const sink = "@DEFAULT_AUDIO_SINK@";
+const source = "@DEFAULT_AUDIO_SOURCE@";
 const clamp = (value, low) => Math.max(low, Math.min(100, Math.round(value)));
 
 class System {
@@ -27,6 +28,15 @@ class System {
   // Returns what to show: a phrase and its values.
   async run({ control, value }) {
     return this[control.replace(/-to$/, "")](value, control.endsWith("-to"));
+  }
+  // Raise a microphone that another program left almost silent: at 8% a voice
+  // is 66 dB down, and nothing can be made out. One that's muted stays muted.
+  async hear() {
+    const said = await this.call("wpctl", ["get-volume", source]);
+    const level = /^Volume: ([\d.]+)\s*$/.exec(said)?.[1];
+    if (level === undefined || Number(level) >= 0.3) return false;
+    await this.call("wpctl", ["set-volume", source, "0.7"]);
+    return true;
   }
   async volume(value, exact) {
     // Turning the sound up while it's muted means someone wants to hear it.
