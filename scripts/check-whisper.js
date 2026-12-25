@@ -67,7 +67,7 @@ async function main() {
       // Exercise each path with the real server on every host.
       for (const slow of [false, true]) {
         const read = (url, options) => {
-          assert.equal(options.body.get("audio_ctx"), slow ? "1024" : null);
+          assert.equal(options.body.get("audio_ctx"), slow ? "640" : null);
           return fetch(url, options);
         };
         usePackagedWhisper(server);
