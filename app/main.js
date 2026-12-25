@@ -3581,7 +3581,7 @@ ipcMain.handle("voice", async (event, automatic = false, trialId) => {
       if (setup.trial !== trial) return;
       if (!allowed) return setup.failedTrial("microphone");
     }
-    return { capture: false, rate: 16000 };
+    return { capture: false, rate: 16000, plain: linux };
   }
   const requested = epoch;
   try {
@@ -3671,7 +3671,11 @@ async function startListening(requested, automatic) {
   ui("busy", false);
   presence?.setToolTip(listeningTip());
   watchEscape();
-  return { capture: !compositor, rate: client.rate || 24000 };
+  return {
+    capture: !compositor,
+    rate: client.rate || 24000,
+    plain: linux && !hearsDirectly(),
+  };
 }
 // Prepare the local CLI during typing. No microphone, frames or prompt are sent.
 ipcMain.on("warm", () => {

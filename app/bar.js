@@ -369,7 +369,16 @@ async function startVoice(automatic, trialId) {
   voice = true;
   show("listening");
   const mic = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+    // Whisper was trained on noisy speech. Measured on a laptop with a loud
+    // fan, it understood the plain sound and lost words once it was cleaned.
+    audio: session.plain
+      ? {
+          channelCount: 1,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        }
+      : { channelCount: 1, echoCancellation: true, noiseSuppression: true },
   });
   if (v !== version) {
     mic.getTracks().forEach((t) => t.stop());

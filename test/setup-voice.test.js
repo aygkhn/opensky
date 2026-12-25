@@ -161,7 +161,11 @@ test("a delayed trial microphone request cannot become a normal request or join 
   page.loads[0].resolve();
   await start;
   const { trialId } = page;
-  const local = { capture: false, rate: 16000 };
+  const local = {
+    capture: false,
+    rate: 16000,
+    plain: false,
+  };
   assert.deepEqual(await page.microphone(trialId), local);
   page.setup.window.emit("closed");
   assert.equal(await page.microphone(trialId), undefined);

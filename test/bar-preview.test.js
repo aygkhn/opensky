@@ -1215,3 +1215,25 @@ test("pointing at the bar shows Settings without moving the microphone", async (
   get("prompt").oninput();
   assert.equal(bar.style.width, "320px");
 });
+
+test("the recognizer on this computer gets the plain sound of the microphone", async () => {
+  for (const [plain, cleaned] of [
+    [true, false],
+    [false, true],
+  ]) {
+    let asked;
+    const { submit, ui } = loadBar({
+      invoke: async (name) =>
+        name === "voice" ? { rate: 24000, capture: false, plain } : {},
+      getUserMedia: async ({ audio }) => {
+        asked = audio;
+        const track = { stop() {} };
+        return { getAudioTracks: () => [track], getTracks: () => [track] };
+      },
+    });
+    await submit();
+    assert.equal(asked.noiseSuppression, cleaned);
+    assert.equal(asked.echoCancellation, cleaned);
+    await ui("reset");
+  }
+});
