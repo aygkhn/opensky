@@ -101,3 +101,15 @@ test("a microphone left almost silent is raised, and any other is left alone", a
   ])
     assert.deepEqual(await hear(said), [false, []]);
 });
+
+test("the disk is measured where a person's own files are", async () => {
+  const system = new System({
+    files: {
+      statfsSync: () => ({ bsize: 4096, blocks: 125e6, bavail: 25e6 }),
+    },
+  });
+  assert.deepEqual(await system.run({ control: "disk" }), [
+    "{free} GB free of {total} GB",
+    { free: 102, total: 512 },
+  ]);
+});

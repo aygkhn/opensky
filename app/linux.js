@@ -1,6 +1,7 @@
 // Linux input is deliberately unprivileged. Never interpolate a prompt into a shell.
 const { execFile, spawn } = require("node:child_process");
 const { homedir } = require("node:os");
+const fs = require("node:fs");
 const path = require("node:path");
 const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
@@ -159,6 +160,16 @@ function start([bin, ...args], extra) {
       resolve();
     });
   });
+}
+// Whether one of the commands for a program is on this computer.
+function hasProgram(name, list = apps, env = process.env) {
+  const command = list[name] ?? [];
+  const choices = Array.isArray(command[0]) ? command : [command];
+  return choices.some(([bin]) =>
+    (env.PATH ?? "")
+      .split(path.delimiter)
+      .some((folder) => bin && fs.existsSync(path.join(folder, bin))),
+  );
 }
 async function launch(name, list = apps, startup) {
   if (!Object.hasOwn(list, name)) throw Error("Unknown Linux application");
@@ -540,4 +551,4 @@ function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
     },
   };
 }
-module.exports = { startupToken, linux, chord };
+module.exports = { startupToken, linux, chord, hasProgram };

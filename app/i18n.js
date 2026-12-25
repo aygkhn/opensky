@@ -484,6 +484,7 @@ const korean = {
   "This screen’s brightness can’t be changed from here.":
     "이 화면의 밝기는 여기서 바꿀 수 없습니다.",
   "Battery {percent}%": "배터리 {percent}%",
+  "{free} GB free of {total} GB": "{total}GB 중 {free}GB 남음",
   "This computer has no battery.": "이 컴퓨터에는 배터리가 없습니다.",
   "Saved to Movies": "‘동영상’ 폴더에 저장됨",
   "Saved to Videos": "‘비디오’ 폴더에 저장됨",
@@ -1396,6 +1397,7 @@ const simplifiedChinese = {
   "This screen’s brightness can’t be changed from here.":
     "无法在此更改此屏幕的亮度。",
   "Battery {percent}%": "电池电量 {percent}%",
+  "{free} GB free of {total} GB": "共 {total} GB，剩余 {free} GB",
   "This computer has no battery.": "此电脑没有电池。",
   "Saved to Movies": "已存储到“影片”文件夹",
   "Saved to Videos": "已保存到“视频”文件夹",
@@ -2347,6 +2349,7 @@ const traditionalChinese = {
   "This screen’s brightness can’t be changed from here.":
     "無法在此變更此螢幕的亮度。",
   "Battery {percent}%": "電池電量 {percent}%",
+  "{free} GB free of {total} GB": "共 {total} GB，剩餘 {free} GB",
   "This computer has no battery.": "此電腦沒有電池。",
   "Saved to Movies": "已儲存到「影片」資料夾",
   "Saved to Videos": "已儲存到「影片」資料夾",
@@ -3351,6 +3354,7 @@ const turkish = {
   "This screen’s brightness can’t be changed from here.":
     "Bu ekranın parlaklığı buradan değiştirilemiyor.",
   "Battery {percent}%": "Şarj %{percent}",
+  "{free} GB free of {total} GB": "{total} GB diskin {free} GB’ı boş",
   "This computer has no battery.": "Bu bilgisayarda pil yok.",
   "Saved to Movies": "Filmler klasörüne kaydedildi",
   "Saved to Videos": "Videolar klasörüne kaydedildi",

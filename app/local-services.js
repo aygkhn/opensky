@@ -226,7 +226,7 @@ const vocabulary = {
   ja: "デスクトップ、電卓、ブラウザ、メール、設定、カレンダー。",
   ko: "데스크톱, 계산기, 브라우저, 메일, 설정, 달력.",
   // Short commands are easily misheard, so it names those as well.
-  tr: "Aşağı kaydır. Yukarı kaydır. Chrome'u aç. Dosyaları aç. Takvimi aç. Tarayıcıyı aç. Tümünü seç. Ekran görüntüsü al. Dur. Durdur. İptal. Bilgisayar, Chrome, YouTube, tarayıcı, sekme, pencere, dosyalar, klasör, indirilenler, ekran görüntüsü, takvim, ayarlar, hesap makinesi, e-posta, düğme.",
+  tr: "Aşağı kaydır. Yukarı kaydır. Chrome'u aç. Dosyaları aç. Takvimi aç. Tarayıcıyı aç. Tümünü seç. Sesi aç. Disk boyutunu göster. Hava durumu nasıl? Ekran görüntüsü al. Dur. Durdur. İptal. Bilgisayar, Chrome, YouTube, tarayıcı, sekme, pencere, dosyalar, klasör, indirilenler, ekran görüntüsü, takvim, ayarlar, hesap makinesi, e-posta, düğme.",
 };
 // A request that hit its own deadline, not a turn the person cancelled.
 // The message reports the limit, so it can't drift from the timer.

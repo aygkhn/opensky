@@ -228,6 +228,14 @@ const controls = [
     "{şarj|pil} {kaç|ne kadar|durumu|yüzde kaç|durumu nasıl|ne kadar kaldı}",
   ],
   [
+    system("disk"),
+    "{disk|diskin|sabit disk|depolama} {boyutu|boyutu ne kadar|boyutunu göster|boyutu göster|durumu|durumunu göster|alanı|alanı ne kadar|alanını göster|ne kadar dolu|doluluğu|boş alanı}",
+  ],
+  [
+    system("disk"),
+    "{diskte|depolamada} {ne kadar yer var|ne kadar yer kaldı|kaç gb boş|kaç gb kaldı|boş yer ne kadar}",
+  ],
+  [
     siteNamed("hava durumu"),
     "{hava|bugün hava} {durumu|durumu nasıl|durumu ne|nasıl}",
   ],

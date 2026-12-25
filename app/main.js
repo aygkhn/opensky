@@ -65,6 +65,7 @@ const { InstalledApps } = require("./installed-apps");
 const { complete } = require("./complete");
 const { namedControl, pressControl } = require("./press-control");
 const { System } = require("./system");
+const { hasProgram } = require("./linux");
 const {
   almost,
   almostNamed,
@@ -259,7 +260,19 @@ if (linux)
     "disable-features",
     "WebRtcAllowInputVolumeAdjustment",
   );
+// For finding out why speech is misheard: while a person keeps a file named
+// heard.txt in the settings folder, what was recognized is added to it.
+function keepHeard(text) {
+  try {
+    const file = path.join(app.getPath("userData"), "heard.txt");
+    if (fs.statSync(file).size < 1e6)
+      fs.appendFileSync(file, `${new Date().toISOString()} ${text}\n`);
+  } catch {}
+}
 let speaksTurkish = false;
+// Whisper gives the AI words, not sound, so it can't tell that one is wrong.
+const misheard =
+  "Spoken requests arrive as text from a small speech recognizer that often mishears words, even when the text looks fluent. If one makes little sense, read it aloud in the person's language and take what sounds alike and suits a request to a computer, such as “disk” for “disco”. If nothing fits well, say in one short sentence what you heard and ask them to repeat it. Never open a program, search or click on a guess.";
 // A whole command, so speech needs only a short pause after it.
 shortcuts.more = ownWords;
 if (installed) expectPrograms(() => installed.brands());
@@ -2953,7 +2966,13 @@ async function execute(steps, localOnly, resolveStep, checkCapture, progress) {
         returned = null;
         continue;
       }
-      const expected = await openProgram(s.text);
+      // The AI says Chrome when any browser will do.
+      const browser =
+        linux &&
+        s.text === "chrome" &&
+        !hasProgram("chrome") &&
+        !installed.named({ name: "Google Chrome" });
+      const expected = await openProgram(browser ? "browser" : s.text);
       returned = null;
       if (expected) {
         atApp = () => programInFront(expected);
@@ -3304,6 +3323,7 @@ function connect() {
     language: languageCode(config.language),
     preferences: [
       languageInstructions(config.language),
+      !hearsDirectly() && misheard,
       config.preferences,
       windowOnly.active &&
         "Only the selected window is shared. Use single native buttons at their centers, plain text or navigation keys. Use Page Up and Page Down to scroll. No global shortcuts, pointer gestures, app launches, clipboard or recording.",
@@ -3316,6 +3336,7 @@ function connect() {
     // Only current, final local transcripts reach this hook. Consume Stop
     // before remembering a request, running a workflow or taking a picture.
     workflow: (text) => {
+      keepHeard(text);
       if (spokenStop(text)) {
         stop();
         return tr("Stopped");

@@ -3,6 +3,7 @@
 // command. Every program below gets its arguments from this file.
 const { execFile } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 
 const sink = "@DEFAULT_AUDIO_SINK@";
@@ -163,6 +164,15 @@ class System {
     return Number.isFinite(percent)
       ? ["Battery {percent}%", { percent }]
       : ["This computer has no battery."];
+  }
+  // The disk that holds a person's own files, as `df` counts it.
+  disk() {
+    const { bsize, blocks, bavail } = this.files.statfsSync(os.homedir());
+    const size = (count) => Math.round((count * bsize) / 1e9);
+    return [
+      "{free} GB free of {total} GB",
+      { free: size(bavail), total: size(blocks) },
+    ];
   }
 }
 module.exports = { System };

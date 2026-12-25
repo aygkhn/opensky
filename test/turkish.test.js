@@ -199,3 +199,20 @@ test("what Whisper really heard still does what was said", () => {
     assert.equal(almost(said)?.control, "volume", said);
   assert.deepEqual(step("Tarayıcı aç."), { action: "open", text: "browser" });
 });
+
+test("the size of the disk is a built-in answer", () => {
+  for (const said of [
+    "Disk boyutu göster",
+    "Diskin boyutunu göster",
+    "Diskte ne kadar yer var?",
+    "Disk durumu",
+  ])
+    assert.deepEqual(
+      turkishCommand(said),
+      { action: "system", control: "disk", value: undefined },
+      said,
+    );
+  // Whisper's own words for it.
+  assert.equal(almost("Disco boyutu göster")?.control, "disk");
+  assert.equal(almost("Diskoyu aç"), undefined);
+});
