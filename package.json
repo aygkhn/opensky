@@ -10,13 +10,11 @@
     "start": "node scripts/start.js",
     "cli": "node bin/opensky-cli.js",
     "test": "node --test",
-    "pack": "npm run servers && electron-builder --dir --config.appId=app.opensky.desktop.dev --config.mac.extendInfo.CFBundleDisplayName=\"Opensky Dev\"",
+    "pack": "npm run servers && electron-builder --dir --config.appId=app.opensky.desktop.dev",
     "dist": "npm run servers && electron-builder",
-    "servers": "node scripts/whisper.js && node scripts/llama.js && node scripts/windows-helper.js",
-    "servers:arm64": "node scripts/whisper.js --arm64 && node scripts/llama.js --arm64",
+    "servers": "node scripts/whisper.js",
     "whisper": "node scripts/whisper.js",
     "test:whisper": "node scripts/check-whisper.js",
-    "test:llama": "node scripts/check-llama.js",
     "bench:desktop": "node scripts/desktop-bench.js",
     "bench:desktop:window": "node scripts/run-window.js desktop-bench-window",
     "bench:scroll": "node scripts/run-window.js check-scroll-pictures",
@@ -36,7 +34,6 @@
     "test:scroll": "node scripts/start.js scripts/check-scroll.js",
     "results": "node scripts/results.js",
     "post": "node scripts/post.js",
-    "verify:mac": "bash scripts/verify-mac.sh",
     "assets": "node scripts/assets.js && node scripts/start.js scripts/covers.js",
     "demo-previews": "node scripts/start.js scripts/demo-previews.js",
     "screenshots": "node scripts/start.js scripts/screenshots.js",
@@ -55,97 +52,6 @@
       "url": "https://github.com/saadkamal/opensky/releases/latest/download/",
       "publisherName": [
         "Monstar Lab Pte Ltd"
-      ]
-    },
-    "mac": {
-      "extraResources": [
-        {
-          "from": "vendor/whisper/mac-${arch}",
-          "to": "whisper",
-          "filter": [
-            "whisper-server",
-            "ggml-base-q5_1.bin",
-            "LICENSE"
-          ]
-        },
-        {
-          "from": "vendor/llama/mac-${arch}",
-          "to": "llama",
-          "filter": [
-            "llama-server",
-            "LICENSE"
-          ]
-        }
-      ],
-      "target": [
-        "zip",
-        "dmg"
-      ],
-      "hardenedRuntime": true,
-      "entitlements": "packaging/entitlements.mac.plist",
-      "entitlementsInherit": "packaging/entitlements.mac.plist",
-      "signIgnore": [
-        "\\.(pak|bin|dat|car|asar|icns)$"
-      ],
-      "extendInfo": {
-        "NSMicrophoneUsageDescription": "Opensky listens while voice control is active."
-      },
-      "files": [
-        "app/**",
-        "assets/**",
-        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
-        "!node_modules/@koromix/koffi-win32-*/**",
-        "!node_modules/@koromix/koffi-linux-*/**"
-      ]
-    },
-    "win": {
-      "extraResources": [
-        {
-          "from": "vendor/whisper/win-${arch}",
-          "to": "whisper",
-          "filter": [
-            "whisper-server.exe",
-            "whisper-server-compat.exe",
-            "whisper-server-arm64.exe",
-            "ggml-base-q5_1.bin",
-            "LICENSE"
-          ]
-        },
-        {
-          "from": "vendor/llama/win-${arch}",
-          "to": "llama",
-          "filter": [
-            "llama-server.exe",
-            "llama-server-arm64.exe",
-            "LICENSE"
-          ]
-        },
-        {
-          "from": "vendor/controls/win-${arch}",
-          "to": "controls",
-          "filter": [
-            "opensky-controls.exe"
-          ]
-        }
-      ],
-      "signExts": [
-        ".node",
-        "dxcompiler.dll",
-        "ffmpeg.dll",
-        "_wer.dll",
-        "vk_swiftshader.dll",
-        "vulkan-1.dll"
-      ],
-      "target": [
-        "zip",
-        "nsis"
-      ],
-      "files": [
-        "app/**",
-        "assets/**",
-        "!node_modules/@tesseract.js-data/eng/4.0.0/**",
-        "!node_modules/@koromix/koffi-darwin-*/**",
-        "!node_modules/@koromix/koffi-linux-*/**"
       ]
     },
     "icon": "assets/icon.png",
@@ -177,16 +83,7 @@
     "extraResources": [
       "LICENSE"
     ],
-    "compression": "normal",
-    "toolsets": {
-      "nsis": "1.2.1"
-    },
-    "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
-    }
+    "compression": "normal"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",

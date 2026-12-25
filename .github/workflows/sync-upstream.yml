@@ -1,0 +1,92 @@
+name: Follow the original project
+
+# Merge new work from saadkamal/opensky into this fork once the tests pass,
+# without its files for Mac and Windows.
+# Anything that needs a person, such as a conflict, opens an issue instead.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: sync-upstream
+
+jobs:
+  # Runs the new code, so it holds no token that can write.
+  test:
+    if: github.repository != 'saadkamal/opensky'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      result: ${{ steps.merge.outputs.result }}
+      upstream: ${{ steps.merge.outputs.upstream }}
+      base: ${{ steps.merge.outputs.base }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: merge
+        run: &merge |
+          git config user.name "opensky-sync"
+          git config user.email "opensky-sync@users.noreply.github.com"
+          git fetch --quiet https://github.com/saadkamal/opensky.git "${UPSTREAM:-main}"
+          upstream=$(git rev-parse FETCH_HEAD)
+          echo "upstream=$upstream" >> "$GITHUB_OUTPUT"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          result=$(scripts/merge-upstream.sh "$upstream")
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+          [ "$result" != conflict ] || echo "::warning::The new work conflicts with this fork."
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.merge.outputs.result == 'merged'
+        with:
+          node-version: 24
+      - if: steps.merge.outputs.result == 'merged'
+        run: |
+          node scripts/check-lockfile.js
+          npm ci --ignore-scripts
+          npm run check
+          xvfb-run -a npm run smoke
+
+  # Repeats the same merge without running any of the new code, then pushes.
+  publish:
+    needs: test
+    if: needs.test.outputs.result == 'merged'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.test.outputs.base }}
+      - env:
+          UPSTREAM: ${{ needs.test.outputs.upstream }}
+        run: *merge
+      - run: git push origin HEAD:main
+
+  report:
+    needs: [test, publish]
+    if: >-
+      always() && github.repository != 'saadkamal/opensky' &&
+      (needs.test.result == 'failure' || needs.publish.result == 'failure' ||
+       needs.test.outputs.result == 'conflict')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REASON: ${{ needs.test.outputs.result == 'conflict' && 'The new work conflicts with this fork.' || 'A test or the push failed.' }}
+        run: |
+          title="Couldn’t merge the original project"
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          body="$REASON Nothing was changed. Details: $RUN"
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"
+          else gh issue create --title "$title" --body "$body"; fi
