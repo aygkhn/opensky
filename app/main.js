@@ -85,6 +85,7 @@ const {
   whisperReady,
   discover,
   transcribe,
+  onClip,
   endpoint,
   usePackagedWhisper,
   expectCommands,
@@ -269,6 +270,16 @@ function keepHeard(text) {
       fs.appendFileSync(file, `${new Date().toISOString()} ${text}\n`);
   } catch {}
 }
+// The sound itself is kept only while there is also a folder named heard.
+onClip((audio, text) => {
+  try {
+    const folder = path.join(app.getPath("userData"), "heard");
+    if (fs.readdirSync(folder).length >= 60) return;
+    const name = Date.now();
+    fs.writeFileSync(path.join(folder, name + ".wav"), audio, { mode: 0o600 });
+    fs.writeFileSync(path.join(folder, name + ".txt"), text, { mode: 0o600 });
+  } catch {}
+});
 let speaksTurkish = false;
 // Whisper gives the AI words, not sound, so it can't tell that one is wrong.
 const misheard =

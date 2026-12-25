@@ -22,6 +22,7 @@ const {
   expectCommands,
   expectPrograms,
   expectLanguages,
+  onClip,
   WhisperUnavailable,
 } = require("../app/local-services");
 
@@ -761,3 +762,16 @@ for (const [why, behave] of [
     );
     assert.equal(server.programs.length, 1);
   });
+
+test("the sound of a request goes with its words to whoever asked to keep it", async (t) => {
+  t.after(() => onClip());
+  const kept = [];
+  onClip((audio, text) => kept.push([audio.toString(), text]));
+  await transcribe(
+    wav,
+    async () => ok({ text: "Stop." }),
+    new AbortController().signal,
+    "en",
+  );
+  assert.deepEqual(kept, [["RIFF", "Stop"]]);
+});

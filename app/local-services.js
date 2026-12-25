@@ -300,6 +300,11 @@ const shortRequest = (4 * 32000 * 4) / 3;
 function expectCommands(check) {
   isCommand = check && ((text) => !!text && check(text));
 }
+// What a person asked to keep, to find out why speech is misheard.
+let keepClip;
+function onClip(keep) {
+  keepClip = keep;
+}
 async function transcribe(wav, request, signal, language, tr) {
   const token = whisperLanguage(language);
   if (!token)
@@ -434,6 +439,7 @@ async function transcribe(wav, request, signal, language, tr) {
     }
   } else ({ text } = await read(token, false));
   if (server) server.inferenceMs = performance.now() - started;
+  keepClip?.(audio, text);
   return text;
 }
 module.exports = {
@@ -453,5 +459,6 @@ module.exports = {
   studioModel,
   verifyOllama,
   transcribe,
+  onClip,
   timeoutError,
 };

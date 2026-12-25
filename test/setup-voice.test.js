@@ -47,6 +47,7 @@ function voiceSetup(platform = "win32") {
     "./local-services": {
       expectCommands() {},
       expectPrograms() {},
+      onClip() {},
       ready(name, _, signal) {
         assert.equal(name, "whisper");
         const load = Promise.withResolvers();
