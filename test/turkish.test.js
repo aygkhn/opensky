@@ -187,3 +187,15 @@ test("Chrome is Chrome however Whisper spells it", () => {
   ])
     assert.deepEqual(step(said), { action: "open", text: "chrome" }, said);
 });
+
+// Heard by Whisper from a real speaker over a noisy laptop microphone.
+test("what Whisper really heard still does what was said", () => {
+  const weather = turkishCommand("hava durumu nasıl");
+  assert.match(weather.url, /hava\+durumu/);
+  for (const said of ["Hava durumu nasıldı?", "Havad yurumu nasır."])
+    assert.deepEqual(almost(said), weather, said);
+  assert.equal(almost("Pil durumu nasıl").control, "battery");
+  for (const said of ["Sisi aç.", "Sesli aç.", "Sizi aç."])
+    assert.equal(almost(said)?.control, "volume", said);
+  assert.deepEqual(step("Tarayıcı aç."), { action: "open", text: "browser" });
+});

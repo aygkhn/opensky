@@ -227,6 +227,10 @@ const controls = [
     system("battery"),
     "{şarj|pil} {kaç|ne kadar|durumu|yüzde kaç|durumu nasıl|ne kadar kaldı}",
   ],
+  [
+    siteNamed("hava durumu"),
+    "{hava|bugün hava} {durumu|durumu nasıl|durumu ne|nasıl}",
+  ],
 ];
 const known = new Map();
 for (const [command, pattern] of [...controls, ...Object.entries(patterns)])
@@ -448,8 +452,6 @@ function open(text) {
 function turkishCommand(input) {
   const text = plain(input);
   if (known.has(text)) return known.get(text);
-  if (/^(?:(?:bugün )?hava (?:durumu(?: nasıl| ne)?|nasıl))$/u.test(text))
-    return siteNamed("hava durumu");
   const found = open(text);
   if (found) return found;
   const what = /^(.+?)(?: (?:uygulamasını|programını))? aç$/u.exec(text)?.[1];
