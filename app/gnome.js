@@ -20,6 +20,8 @@ const symbols = {
   down: 0xff54,
   pageup: 0xff55,
   pagedown: 0xff56,
+  f4: 0xffc1,
+  f11: 0xffc8,
   ctrl: 0xffe3,
   primary: 0xffe3,
   shift: 0xffe1,

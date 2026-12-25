@@ -54,9 +54,25 @@ const {
   spokenStop,
   whisperLanguage,
 } = require("./languages");
-const { LocalCommands, folders, programs, validate } = require("./commands");
+const {
+  LocalCommands,
+  folders,
+  local,
+  programs,
+  validate,
+} = require("./commands");
 const { InstalledApps } = require("./installed-apps");
 const { complete } = require("./complete");
+const { namedControl, pressControl } = require("./press-control");
+const { System } = require("./system");
+const {
+  almost,
+  almostNamed,
+  almostSearch,
+  plain,
+  turkishCommand,
+  turkishSite,
+} = require("./turkish");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -137,7 +153,7 @@ const {
   browserMessage,
 } = require("./browser-commands");
 const browser = createBrowser();
-const { Guard, needsReview, needsFocus } = require("./controls/guard");
+const { Guard, changed, needsReview, needsFocus } = require("./controls/guard");
 const { bindScreen, jpeg, compositorDetail } = require("./controls/detail");
 const { Answer } = require("./controls/answer");
 const {
@@ -234,10 +250,12 @@ function setupHandler(name, fn) {
 }
 const shortcuts = new LocalCommands();
 const installed = linux && new InstalledApps();
+const system = new System({ locale: () => locale });
+let speaksTurkish = false;
 // A whole command, so speech needs only a short pause after it.
-shortcuts.opens = (text) => !!installedStep(text);
+shortcuts.more = ownWords;
 if (installed) expectPrograms(() => installed.brands());
-expectCommands((text) => complete(text, shortcuts, config.language));
+expectCommands((text) => complete(text, shortcuts, config.language) === true);
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
 // GNOME does the same through its desktop portal.
@@ -2466,13 +2484,15 @@ async function runBatch(steps, localOnly, resolveStep, checkCapture) {
     if (token !== epoch || reviewing()) throw Error("Cancelled");
     const progress = { index: 0, result: "" };
     try {
-      return await execute(
+      const result = await execute(
         steps,
         localOnly,
         resolveStep,
         checkCapture,
         progress,
       );
+      // That line is for a model. A person sees the change for themselves.
+      return localOnly && result === changed ? undefined : result;
     } catch (error) {
       // Only an AI that looks at the result can decide again.
       const ai = !localOnly && !resolveStep && checkCapture;
@@ -3238,7 +3258,12 @@ function connect() {
     tr: trace,
     provider: mode,
     model: modelSettings(config, providerEnv)[mode],
-    ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+    ...(mode === "custom"
+      ? {
+          baseUrl: config.customBaseUrl,
+          warm: () => greet(config.customBaseUrl),
+        }
+      : {}),
     ...(mode === "here"
       ? {
           server: () => onDevice.start(),
@@ -3289,10 +3314,11 @@ function connect() {
       rememberRequest(text);
       acted = false;
       if (isWorkflow(text)) return inPlace(() => runWorkflow(text, true));
-      const step = shortcuts.peek(text, config.language) || installedStep(text);
+      const step = shortcuts.peek(text, config.language);
+      if (!step) return pressNamed(text);
       if (!opensDirectly(step)) return undefined;
       shortcuts.reset();
-      return openDirectly(step).then(() => tr("Done"));
+      return openDirectly(step).then((result) => result || tr("Done"));
     },
     controlRefs: config.shareControls === true,
     observe: (frame, share = true) =>
@@ -3335,7 +3361,8 @@ function connect() {
       prepare();
       await settled;
       if (token !== epoch) throw Error("Cancelled");
-      return act(steps);
+      const result = await act(steps);
+      return result === changed ? undefined : result;
     },
     done: (message) => {
       if (message.startsWith("Paused · ")) return stop(message);
@@ -4009,7 +4036,7 @@ ipcMain.on("next", (event, act, updateRequest) => {
 // Opening a program needs neither the screen nor the mouse, so GNOME doesn't
 // have to share them first.
 const opensDirectly = (step) =>
-  step?.action === "program" ||
+  ["program", "site", "system"].includes(step?.action) ||
   (step?.action === "open" && driver.gnome && !windowOnly.active && !lesson);
 async function openDirectly(step) {
   const { signal } = guard;
@@ -4023,16 +4050,73 @@ async function openDirectly(step) {
     guard.unverifiedLaunch = app.name;
     return;
   }
+  if (step.action === "site") {
+    const { hostname } = new URL(step.url);
+    status(tr("Opening {name}", { name: hostname.replace(/^www\./, "") }));
+    const extra = await driver.startup?.();
+    signal.throwIfAborted();
+    await installed.start(["xdg-open", step.url], { extra });
+    return;
+  }
+  if (step.action === "system") {
+    const [text, values] = await system.run(step);
+    return tr(text, values);
+  }
   validate([step]);
   status(doing(step));
   await openLocal(step.text, signal);
 }
-// Programs without a built-in name open by the one in the app menu.
-function installedStep(input) {
+// What a person can ask for beyond the built-in commands, without the AI: a
+// control of this computer, a program in the app menu, a site, or a command
+// that speech recognition got almost right.
+function ownWords(input, spoken) {
+  if (!installed) return;
   // A request for one window, or a lesson, stays with what it can check.
+  const anywhere = !windowOnly.active && !lesson;
+  const turkish = ["auto", "tr"].includes(spoken ?? "auto");
+  const allowed = (step) =>
+    typeof step === "string"
+      ? local(step, "en")
+      : step?.action === "system" || anywhere
+        ? step
+        : undefined;
+  const exact = turkish && turkishCommand(input);
+  if (exact) return allowed(exact);
+  // "Bana Firefox'u açar mısın" asks for the same as "Firefox'u aç".
   const app =
-    installed && !windowOnly.active && !lesson && installed.find(input);
-  return app && { action: "program", app };
+    anywhere &&
+    (installed.find(input) || (turkish && installed.find(plain(input))));
+  if (app) return { action: "program", app };
+  if (!turkish) return;
+  const site = turkishSite(input);
+  if (site || !(speaksTurkish || spoken === "tr")) return allowed(site);
+  const close = allowed(almost(input) || almostSearch(input));
+  if (close || !anywhere) return close;
+  const name = almostNamed(input, installed.brands(Infinity));
+  const near = name && installed.named({ name });
+  return near ? { action: "program", app: near } : undefined;
+}
+// Connect to the gateway while someone is still speaking. A new connection takes
+// up to half a second, which would come on top of the answer. This sends nothing
+// about the request, and no key.
+function greet(root) {
+  fetch(new URL(root).origin, {
+    method: "HEAD",
+    redirect: "manual",
+    signal: AbortSignal.timeout(3000),
+  }).catch(() => {});
+}
+// Presses the control a person names, or returns nothing for the AI to do it.
+function pressNamed(input) {
+  if (!installed || !speaksTurkish || windowOnly.active || lesson) return;
+  const names = driver.gnome && namedControl(input, config.language);
+  if (!names) return;
+  const { signal } = guard;
+  return pressControl(names, { signal }).then((name) => {
+    if (!name || signal.aborted) return null;
+    acted = true;
+    return tr("Clicked {name}", { name });
+  });
 }
 async function run(input, command) {
   if (desktopCommand(input))
@@ -4047,7 +4131,7 @@ async function run(input, command) {
   if (command === undefined) numbers.clear();
   const step =
     command === undefined
-      ? shortcuts.match(input, config.language) || installedStep(input)
+      ? shortcuts.match(input, config.language)
       : { action: "numbers", command };
   const direct = opensDirectly(step);
   const target = !step && pointTarget(input, config.language);
@@ -4130,14 +4214,21 @@ async function run(input, command) {
       if (token === epoch) {
         shortcuts.completed(step);
         const done = tr("Done");
-        // Advice about the numbers isn't a success. It goes in the bar.
-        const note = step.action === "numbers" && result && result !== done;
+        // Advice about the numbers isn't a success. It goes in the bar, and so
+        // does what a control says: the time, or how loud it is now.
+        const note =
+          ["numbers", "system"].includes(step.action) &&
+          result &&
+          result !== done;
         finish(
           result || (step.action === "scroll" ? tr("Scroll sent") : done),
           note ? "note" : "done",
         );
       }
     } else {
+      const pressed = !target && (await pressNamed(input));
+      if (token !== epoch) return;
+      if (pressed) return finish(pressed);
       if (target) {
         arm();
         status(tr("Looking at your screen"));
@@ -4226,6 +4317,7 @@ else
     locale = language(systemLanguages[0] || app.getLocale());
     expectLanguages(systemLanguages);
     if (installed) installed.speak(systemLanguages);
+    speaksTurkish = systemLanguages.some((tag) => /^tr\b/i.test(tag));
     // An English system with a Turkish keyboard belongs to someone who may well
     // speak Turkish. Read it in the background and carry on without it.
     if (driver.gnome)
@@ -4238,6 +4330,7 @@ else
           const spoken = [...systemLanguages, ...keyboardLanguages(out)];
           expectLanguages(spoken);
           installed.speak(spoken);
+          speaksTurkish = spoken.some((tag) => /^tr\b/i.test(tag));
           // The first look at the app menu takes a moment.
           installed.list();
         },

@@ -73,6 +73,15 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   driver.monitorPixels ??= (rect) => rect;
   stub("../app/native", driver);
   stub("../app/linux", { linux: () => driver });
+  // Never change the sound or the screen of the computer running the tests.
+  stub("../app/system", {
+    System: class {
+      async run({ control, value }) {
+        options.controls.push([control, value]);
+        return ["Sound {percent}%", { percent: 50 }];
+      }
+    },
+  });
   // Never look at, or start, the programs of the computer running the tests.
   stub("../app/installed-apps", {
     InstalledApps: class {
@@ -86,6 +95,9 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       }
       async open(app, extra) {
         options.opened.push([app.name, extra]);
+      }
+      async start(command, { extra }) {
+        options.opened.push([command.join(" "), extra]);
       }
     },
   });
@@ -454,6 +466,7 @@ test("GNOME asks to share for workflow replay only", async (t) => {
 test("GNOME opens an installed program at once, typed or spoken, without sharing", async (t) => {
   const opened = [];
   const launched = [];
+  const controls = [];
   let voice;
   const extra = { XDG_ACTIVATION_TOKEN: "token" };
   const driver = {
@@ -486,14 +499,20 @@ test("GNOME opens an installed program at once, typed or spoken, without sharing
     () => ({ x: 0, y: 0 }),
     {
       platform: "linux",
-      menu: { "Firefox'u aç": { name: "Firefox" } },
+      menu: {
+        "Firefox'u aç": { name: "Firefox" },
+        "firefox'u aç": { name: "Firefox" },
+      },
       opened,
+      controls,
     },
   );
   t.after(command.stop);
   await command({}, "Firefox'u aç");
   assert.deepEqual(opened, [["Firefox", extra]]);
   assert.deepEqual(command.last(), { kind: "note", text: "Opening Firefox" });
+  await command({}, "Bana Firefox'u açar mısın?");
+  assert.deepEqual(opened.splice(1), [["Firefox", extra]]);
   await command({}, "open calculator");
   assert.deepEqual(launched, ["calculator"]);
   assert.equal(command.last().text, "Opening Calculator");
@@ -508,13 +527,17 @@ test("GNOME opens an installed program at once, typed or spoken, without sharing
   driver.open = driver.release = async () => {};
   command({}, "Describe this").catch(() => {});
   for (let i = 0; !voice && i < 50; i++) await new Promise(setImmediate);
-  assert.equal(voice.workflow("sesi aç"), undefined);
-  assert.equal(voice.shortcuts.opens("Firefox'u aç"), true);
-  assert.equal(voice.shortcuts.opens("sesi aç"), false);
+  assert.equal(voice.workflow("dosyayı sil"), undefined);
+  assert.equal(voice.shortcuts.peek("Firefox'u aç").action, "program");
+  assert.equal(voice.shortcuts.peek("dosyayı sil"), undefined);
+  assert.equal(await voice.workflow("sesi aç"), "Sound 50%");
+  assert.deepEqual(controls, [["volume", 10]]);
   assert.equal(await voice.workflow("Firefox'u aç"), "Done");
   assert.equal(opened.length, 2);
   await voice.workflow("open calculator");
   assert.deepEqual(launched, ["calculator", "calculator"]);
+  await voice.workflow("YouTube'u aç");
+  assert.deepEqual(opened.at(-1), ["xdg-open https://www.youtube.com/", extra]);
 });
 
 test("typed learning needs an explicit review and an edit bound to that review", async (t) => {

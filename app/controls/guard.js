@@ -1641,4 +1641,11 @@ class Guard {
       : changed;
   }
 }
-module.exports = { Guard, needsReview, mutates, needsFocus, upToNextLook };
+module.exports = {
+  Guard,
+  changed,
+  needsReview,
+  mutates,
+  needsFocus,
+  upToNextLook,
+};

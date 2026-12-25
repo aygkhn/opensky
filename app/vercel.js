@@ -52,11 +52,20 @@ class Vercel extends WhisperGateway {
 
 class CustomGateway extends WhisperGateway {
   static label = "Custom gateway";
+  static stream = true;
 
   constructor(key, options, request) {
     super(key, options, request);
     const root = normalizeBaseUrl(options.baseUrl);
     this.endpoint = root + chatCompletionsPath(root);
+  }
+  // Claude thinks before each step unless it's asked to keep that short.
+  options() {
+    return /(?:^|\/)claude-(?:(?:opus|sonnet|haiku|fable)-[5-9])/.test(
+      this.model,
+    )
+      ? { reasoning_effort: "low" }
+      : undefined;
   }
 }
 

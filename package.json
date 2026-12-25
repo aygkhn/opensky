@@ -60,7 +60,8 @@
       "asarUnpack": [
         "app/gnome-portal.py",
         "app/pipewire.py",
-        "app/startup-token.py"
+        "app/startup-token.py",
+        "app/press-control.py"
       ],
       "target": [
         "AppImage",

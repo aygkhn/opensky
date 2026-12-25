@@ -256,7 +256,7 @@ function speechWindow(audio) {
   )
     return;
   // One position per 20 ms at 16 kHz.
-  const positions = Math.max(1024, Math.ceil((audio.length - 44) / 640) + 512);
+  const positions = Math.max(640, Math.ceil((audio.length - 44) / 640) + 400);
   if (positions < 1500) return String(positions);
 }
 // The languages this computer is set to, as Whisper names them.
@@ -382,7 +382,9 @@ async function transcribe(wav, request, signal, language, tr) {
     // Whisper can write one language and say how likely each one is, for the
     // same work as finding the language first. Start with the one that was
     // spoken last, and read again only if it was another.
-    const guess = server.spoken ?? own[0] ?? "en";
+    // Someone who set up another language next to English most likely speaks it.
+    const guess =
+      server.spoken ?? own.find((token) => token !== "en") ?? own[0] ?? "en";
     const first = await read(guess, true);
     // A few words can sound like another language: “terminali aç” came back as
     // “Terminally, Age”. Words that are a whole command need no second reading.
@@ -391,12 +393,20 @@ async function transcribe(wav, request, signal, language, tr) {
       server.inferenceMs = performance.now() - started;
       return first.text;
     }
-    const spoken = likeliest(first.odds);
+    const heard = likeliest(first.odds);
+    // A few words in someone's own language easily sound a bit like another.
+    // Whisper heard "YouTube'u aç" as English, but was only 46% sure.
+    const spoken =
+      own.includes(guess) && guess !== "en" && first.odds?.[heard] <= 0.5
+        ? guess
+        : heard;
     text =
       spoken === guess
         ? first.text
         : (await read(spoken ?? "auto", false)).text;
-    if (text && spoken) server.spoken = spoken;
+    // One doubtful clip doesn't move the next one to another language.
+    if (text && spoken && (spoken === guess || first.odds[spoken] > 0.7))
+      server.spoken = spoken;
     // The same mistake the other way round. Commands are short, so only a short
     // request is worth a look in another language of this computer.
     const other = own.find((token) => ![guess, spoken].includes(token));
@@ -404,6 +414,8 @@ async function transcribe(wav, request, signal, language, tr) {
       isCommand &&
       text &&
       other &&
+      // Not when Whisper is all but sure: every request to the AI would wait.
+      !(first.odds?.[spoken] > 0.7 && !(first.odds[other] > 0.1)) &&
       wav.length < shortRequest &&
       !isCommand(text)
     ) {

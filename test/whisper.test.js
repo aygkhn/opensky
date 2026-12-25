@@ -416,7 +416,7 @@ test("a slow warm-up helps the first short command without trimming a word", asy
   await speak(2, 90);
   usePackagedWhisper(null);
   await speak(2, 90);
-  assert.deepEqual(sizes, ["1024", "1112", null, null, null]);
+  assert.deepEqual(sizes, ["640", "1000", null, null, null]);
 });
 
 test("a timeout changes only the next request on the same server and never resends audio", async (t) => {
@@ -449,7 +449,7 @@ test("a timeout changes only the next request on the same server and never resen
   t.after(() => other.close());
   usePackagedWhisper(other);
   await transcribe(data, read, new AbortController().signal, "en");
-  assert.deepEqual(sizes, [null, null, "1024", null]);
+  assert.deepEqual(sizes, [null, null, "640", null]);
 });
 
 // Answers like the packaged server: the words, and with `verbose_json` how
@@ -557,23 +557,41 @@ test("a whole command in the computer’s language wins over a sound-alike", asy
     "Terminali aç",
     "tr",
   ]);
-  // An English system with a Turkish keyboard starts in English.
+  // An English system with a Turkish keyboard starts in Turkish.
   assert.deepEqual(await hear(["en-US", "tr"], { en: 0.9 }, terminal), [
     "Terminali aç",
-    "en,tr",
+    "tr",
+  ]);
+  // Other words in Turkish don’t wait for an English reading.
+  const talk = { en: "Sum mice this", tr: "Bunu özetle" };
+  assert.deepEqual(await hear(["en-US", "tr"], { tr: 0.95, en: 0.01 }, talk), [
+    "Bunu özetle",
+    "tr",
+  ]);
+  // Half sure of English isn’t enough to leave Turkish.
+  const video = { en: "YouTube Watch", tr: "YouTube'e o aç" };
+  assert.equal(
+    (await hear(["en-US", "tr"], { en: 0.46, tr: 0.01 }, video))[0],
+    "YouTube'e o aç",
+  );
+  // When Whisper is unsure, a command in English still counts.
+  const scroll = { en: "Scroll down", tr: "Sıkrol davn" };
+  assert.deepEqual(await hear(["en-US", "tr"], { tr: 0.5, en: 0.3 }, scroll), [
+    "Scroll down",
+    "tr,en",
   ]);
   // Anything that isn’t a command keeps the likely language.
   const words = { en: "What is this", tr: "Vat iz dis" };
   assert.deepEqual(await hear(["en-US", "tr"], { en: 0.9 }, words), [
     "What is this",
-    "en,tr",
+    "tr,en",
   ]);
   // A longer request isn’t read again.
   const long =
     "data:audio/wav;base64," + Buffer.alloc(32000 * 5).toString("base64");
   assert.deepEqual(await hear(["en-US", "tr"], { en: 0.9 }, words, long), [
     "What is this",
-    "en",
+    "tr,en",
   ]);
 });
 

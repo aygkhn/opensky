@@ -56,6 +56,8 @@ const symbols = {
   right: "Right",
   pageup: "Prior",
   pagedown: "Next",
+  f4: "F4",
+  f11: "F11",
   "-": "minus",
   "=": "equal",
   ",": "comma",

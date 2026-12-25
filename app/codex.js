@@ -393,8 +393,9 @@ class Subscription {
       const workflow = this.workflow?.(text);
       if (workflow) {
         const result = await workflow;
-        if (!this.closed && g === this.generation) this.done(result);
-        return;
+        if (this.closed || g !== this.generation) return;
+        // Nothing to do here after all, so the model takes it.
+        if (result !== null) return this.done(result);
       }
       const step = this.shortcuts.match(text, this.language);
       const numbered = this.numbers?.(text);

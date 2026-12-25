@@ -1,5 +1,5 @@
 const { quickCommand, withoutTrailingPunctuation } = require("./languages");
-const { turkishCommand } = require("./turkish");
+const { again, turkishCommand } = require("./turkish");
 const { shortcut } = require("./shortcuts");
 const folders = ["desktop", "downloads", "documents", "pictures", "videos"];
 const programs = {
@@ -56,7 +56,7 @@ const shortcutHint =
 
 // Every desktop driver accepts these chords.
 const chordPattern =
-  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
+  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:f(?:4|11)|[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
 const chordOnly = new RegExp("^" + chordPattern + "$", "i");
 // Models and people spell the same keys many ways. Map every alias onto a
 // canonical chord the drivers and chordPattern already accept.
@@ -179,7 +179,7 @@ function local(input, language, platform = process.platform) {
   }
   if (["auto", "tr"].includes(language ?? "auto")) {
     const command = turkishCommand(input);
-    if (command) return local(command, "en", platform);
+    if (typeof command === "string") return local(command, "en", platform);
   }
   const text = spoken(input);
   // "Open up Safari", "open the calculator app" and "open my pictures folder".
@@ -263,13 +263,14 @@ class LocalCommands {
       (/^(?:a little more|a bit more|scroll a little more)$/.test(
         spoken(input),
       ) ||
+        (["auto", "tr"].includes(language) && again(input)) ||
         (chineseCommands(language) &&
           /^(?:再滚动一点|再滾動一點|再捲動一點)[。！？.!?]?$/.test(
             input.trim(),
           )))
     )
       return { action: "scroll", dy: previous.direction * 200 };
-    return local(input, language);
+    return local(input, language) || this.more?.(input, language);
   }
   completed(step) {
     if (step.action === "scroll" && step.dy)

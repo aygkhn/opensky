@@ -95,6 +95,7 @@ class ChatCompletions {
       () => {
         this.interrupt();
         this.status("Listening…");
+        this.warm?.();
       },
       (audio, pending) => this.ask(null, audio, pending),
       this.prepare,
@@ -124,8 +125,9 @@ class ChatCompletions {
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;
-          if (!turn.signal.aborted) this.done(result);
-          return;
+          if (turn.signal.aborted) return;
+          // Nothing to do here after all, so the model takes it.
+          if (result !== null) return this.done(result);
         }
         const step = this.shortcuts.match(text, this.language);
         const numbered = this.numbers?.(text);

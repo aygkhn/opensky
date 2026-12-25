@@ -117,6 +117,29 @@ const unspaced = {
   agree:
     /授权|授權|允许|允許|批准|安装|安裝|許可|承認|インストール|허용|승인|설치/u,
 };
+// Turkish adds its endings to the word: gönder, gönderin, gönderilsin mi.
+const letters = (words) =>
+  RegExp(
+    "(?<![\\p{L}\\p{N}])(?:" +
+      words.replaceAll("i", "[iİ]").replaceAll("ı", "[ıI]") +
+      ")",
+    "iu",
+  );
+const turkish = {
+  pay: letters(
+    "satın al|öde(?!v)|ödeme(?:yi|ye)? (?:yap|onayla|tamamla|geç)|sipariş(?:i)? (?:ver|onayla|tamamla)|alışverişi tamamla|sepeti onayla|abone ol|bağış yap|para (?:gönder|yatır|çek)|havale|rezervasyon yap|hemen al",
+  ),
+  delete: letters(
+    "sil(?!ik|gi)|kaldır|çöp(?:e|ü)|boşalt|temizle|sıfırla|biçimlendir|hesabı kapat",
+  ),
+  send: letters(
+    "gönder|yolla|paylaş|yayınla|yayımla|yanıtla|cevapla|ilet(?!iş)|tweetle|yorum yap|davet et",
+  ),
+  move: letters("taşı|yeniden adlandır"),
+  agree: letters(
+    "kabul (?:et|ed)|izin ver|onayla|onaylıyorum|kaydol|üye ol|yetki ver|yükle(?!n)|kur(?!\\p{L})",
+  ),
+};
 const patterns = Object.entries(latin).map(([kind, words]) => [
   kind,
   RegExp(
@@ -130,7 +153,12 @@ const harmless =
 function named(name) {
   if (!name || harmless.test(name)) return null;
   for (const [kind, pattern] of patterns)
-    if (pattern.test(name) || unspaced[kind]?.test(name)) return kind;
+    if (
+      pattern.test(name) ||
+      unspaced[kind]?.test(name) ||
+      turkish[kind]?.test(name)
+    )
+      return kind;
   return null;
 }
 
@@ -143,7 +171,7 @@ const mail = /apple\.mail|outlook|thunderbird|spark|airmail|olk(?:\.exe)?$/i;
 const files = /apple\.finder|^explorer(?:\.exe)?$/i;
 
 const editing =
-  /^(?:shift\+)?(?:tab|escape|left|right|up|down|home|end|pageup|pagedown|backspace|[a-z0-9,./=[\]-])$/i;
+  /^(?:shift\+)?(?:tab|escape|left|right|up|down|home|end|pageup|pagedown|backspace|f11|[a-z0-9,./=[\]-])$/i;
 const commands =
   /^(?:primary|ctrl|alt|shift)(?:\+(?:primary|ctrl|alt|shift))?\+(?:tab|left|right|up|down|home|end|pageup|pagedown|[a-z0-9,./=[\]-])$/i;
 

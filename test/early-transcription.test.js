@@ -222,6 +222,21 @@ for (const Client of [LocalVision, Vercel, CustomGateway]) {
   );
 }
 
+for (const Client of [LocalVision, Vercel, CustomGateway])
+  test(
+    Client.name + " asks the model when a named control can’t be pressed",
+    async () => {
+      const { client, input } = setup(Client, () => "Click the Search button");
+      const log = [];
+      client.status = (text) => log.push(text);
+      client.workflow = async () => null;
+      input(60);
+      await tick();
+      await tick();
+      assert(log.includes("Looking…"));
+      client.close();
+    },
+  );
 for (const Client of [LocalVision, Vercel, CustomGateway]) {
   const words = "Open the sample document budget final";
   test(
