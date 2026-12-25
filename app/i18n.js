@@ -2859,6 +2859,23 @@ const traditionalChinese = {
 };
 
 const turkish = {
+  "ChatGPT needs a newer connector": "ChatGPT daha yeni bir bağlayıcı istiyor",
+  "The one on {computer} is too old for this model. Opensky adds its own and leaves yours as it is.":
+    "{computer} üzerindeki bu model için çok eski. Opensky kendininkini ekler, seninkine dokunmaz.",
+  "Add it": "Ekle",
+  "This model needs a newer ChatGPT connector. Press Switch, then ChatGPT, and Opensky adds it.":
+    "Bu model daha yeni bir ChatGPT bağlayıcısı istiyor. Değiştir’e, sonra ChatGPT’ye bas, Opensky eklesin.",
+  "Install a local vision model in Ollama.":
+    "Ollama’ya görüntü anlayan yerel bir model kur.",
+  "Start Ollama to list installed models.":
+    "Kurulu modelleri görmek için Ollama’yı başlat.",
+  "Paused · You took control": "Duraklatıldı · Kontrolü sen aldın",
+  "Unknown connection.": "Bilinmeyen bağlantı.",
+  "Use a locally installed model.": "Bu bilgisayarda kurulu bir model kullan.",
+  "Enter the base URL without repeated /chat/completions paths.":
+    "Temel adresi /chat/completions kısmını tekrarlamadan gir.",
+  "Enter a base URL like https://gateway.example.com/v1 without credentials, a query or a fragment.":
+    "https://gateway.example.com/v1 gibi bir temel adres gir. İçinde şifre, soru işaretli kısım veya # olmasın.",
   "{name} isn’t installed on this computer.":
     "{name} bu bilgisayarda kurulu değil.",
   Browser: "Tarayıcı",
