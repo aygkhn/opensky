@@ -5,6 +5,7 @@ const path = require("node:path");
 const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { waylandCommands, scrollSteps } = require("./wayland");
+const { spareKeys } = require("./x11-keys");
 
 function run(file, args, stdin, signal) {
   signal?.throwIfAborted();
@@ -210,7 +211,7 @@ if at and now and at.x >= now.at.x and at.y >= now.at.y
   hl.dispatch(hl.dsp.cursor.move({ x = at.x, y = at.y }))
 end`;
 
-function linux(env = process.env, exec = run) {
+function linux(env = process.env, exec = run, keys = spareKeys({ env })) {
   if (isGnomeWayland(env)) {
     const driver = gnome();
     const startup = async () => (env.DISPLAY ? startupToken() : {});
@@ -500,6 +501,8 @@ function linux(env = process.env, exec = run) {
         throw error;
       }
     },
+    // Characters that aren't on the keyboard get their keys in one go.
+    ...(x11 && { letters: (text) => keys(text) }),
     async type(text, signal, expected, check) {
       supported();
       signal?.throwIfAborted();
@@ -523,14 +526,16 @@ function linux(env = process.env, exec = run) {
         signal?.throwIfAborted();
         await exec("wtype", ["-"], text, signal);
       } else {
-        // xdotool temporarily maps characters outside the keyboard layout.
-        // Give the receiving app time to read the key before it is unmapped.
-        await exec(
-          "xdotool",
-          ["type", "--clearmodifiers", "--delay", "12", "--file", "-"],
-          text,
-          signal,
-        );
+        await keys(text, async (waited) => {
+          if (waited) await check?.();
+          signal?.throwIfAborted();
+          await exec(
+            "xdotool",
+            ["type", "--clearmodifiers", "--delay", "12", "--file", "-"],
+            text,
+            signal,
+          );
+        });
       }
     },
   };
