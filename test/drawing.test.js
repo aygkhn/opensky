@@ -10,6 +10,7 @@ const {
 const { upToNextLook } = require("../app/controls/guard");
 const { cost } = require("../app/controls/cost");
 const { linux } = require("../app/linux");
+const { siteAddress } = require("../app/address");
 
 const only = { skip: process.platform !== "linux" };
 const stroke = (path = [[500, 500]]) => ({
@@ -108,5 +109,47 @@ test("the AI can open the programs in the app menu and no others", (t) => {
     described(tool),
     /KiCad/,
     "the shared tool stays as it is",
+  );
+});
+
+test(
+  "the AI opens a site by its address, and carries nothing else along",
+  only,
+  () => {
+    const open = (text) => validate([{ action: "open", text }])[0].text;
+    assert.equal(open("jspaint.app"), "https://jspaint.app/");
+    assert.equal(open("https://github.com/a/b"), "https://github.com/a/b");
+    const search = "https://www.google.com/search?q=fenerbah%C3%A7e+logo";
+    assert.equal(open(search), search);
+    for (const text of [
+      "http://example.org",
+      "file:///etc/passwd",
+      "javascript:alert(1)",
+      "https://name:word@example.org",
+      "https://example.org/?words=private",
+      "https://example.org/#private",
+      "https://example.org:8443/",
+      "https://www.google.com/search?q=a&next=b",
+      "localhost",
+      "192.168.1.1",
+      "rm -rf x.org",
+    ]) {
+      assert.equal(siteAddress(text), undefined, text);
+      assert.throws(() => open(text), /Unsupported app/, text);
+    }
+  },
+);
+
+test("an address typed on a desktop that hides the app in front needs no question", () => {
+  const type = (text, effect = "none") =>
+    cost({ action: "type", text, effect }, { app: null });
+  assert.equal(type("jspaint.app\n"), null);
+  assert.equal(type("jspaint.app\n", "send"), "send");
+  for (const text of ["ls\n", "see you\n", "a.org\nls\n", "a.org?q=b\n"])
+    assert.equal(type(text), "unknown", text);
+  const app = { id: "gnome-terminal", name: "Terminal" };
+  assert.equal(
+    cost({ action: "type", text: "a.org\n", effect: "none" }, { app }),
+    "run",
   );
 });

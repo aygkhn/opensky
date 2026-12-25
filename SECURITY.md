@@ -194,6 +194,8 @@ During the voice trial in setup, leaving the step, closing setup or pressing **S
 
 On Linux, the AI can also hold the left mouse button and drag, to draw, move a slider or select text. The start of a drag gets the same checks and questions as a click, and dragging an entry in a list asks as moving it does. Up to 8 strokes can follow each other without another answer from the AI. Each is checked on its own first. Stop lets go of the button.
 
+On Linux, the AI can open a site directly in your default browser. It can give only a secure address without a port, a name or extra data, or a Google search. GNOME doesn’t tell Opensky which app is in front, so pressing Enter after other text asks first there. An address on its own doesn’t, unless the AI says it sends something.
+
 If a page changes before a step is sent, Opensky takes a new picture and carries on with your request by itself, up to three times. It asks again whatever it would have asked before. It never does this after you take over or when it can’t tell whether something worked.
 
 ### When Opensky starts

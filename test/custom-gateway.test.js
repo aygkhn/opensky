@@ -257,7 +257,7 @@ test("your own server can correct a plan once on the original screen", async () 
   for (const [invalid, hint] of [
     [
       [{ action: "open", text: "YouTube", effect: "none" }],
-      /Unsupported app\. Use open only for listed.*For a website, open browser/,
+      /Unsupported app\. Use open only for listed.*For a website, (?:open browser|use open with its address)/,
     ],
     [[press], /every step an effect/],
     // The valid first step must not run on its own.

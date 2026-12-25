@@ -55,8 +55,11 @@ function expectApps(apps) {
 }
 const installedApp = (text) => menu.find(text.trim());
 // Keep the initial instructions and first-call correction in sync.
-const openHint =
-  "Use open only for listed app and folder names, also installed ones. It cannot search. For an unlisted app, use a clearly identified icon on the current screen or explain the limitation. Never substitute a different app. For a website, open browser, press primary+l, type its address and press enter.";
+const openHint = `Use open only for listed app and folder names, also installed ones. It cannot search. For an unlisted app, use a clearly identified icon on the current screen or explain the limitation. Never substitute a different app. For a website, ${
+  process.platform === "linux"
+    ? "use open with its address, such as jspaint.app, or https://www.google.com/search?q=words to search. Never type an address for that"
+    : "open browser, press primary+l, type its address and press enter"
+}.`;
 const shortcutHint =
   "Use press for one key or chord such as down, enter, primary+l or primary+c. Modifiers (primary for Cmd or Ctrl, ctrl, alt, shift, meta) cannot be pressed alone.";
 
@@ -301,6 +304,7 @@ const actions = [
   "wait",
 ];
 const { effects } = require("./controls/cost");
+const { siteAddress } = require("./address");
 const number = { type: "number", minimum: 0, maximum: 1000 };
 const maxSteps = 8;
 const maxPath = 80;
@@ -506,6 +510,7 @@ function validate(steps) {
     if (a === "open") {
       let name = appName(s.text);
       if (!appNames.includes(name)) name = installedApp(s.text);
+      if (!name && process.platform === "linux") name = siteAddress(s.text);
       if (!name) throw new UnsupportedCommand("Unsupported app", openHint);
       s.text = name;
     }

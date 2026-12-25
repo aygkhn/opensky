@@ -96,6 +96,7 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
       titles() {
         return [];
       }
+      titled() {}
       async open(app, extra) {
         options.opened.push([app.name, extra]);
       }
@@ -287,6 +288,45 @@ test(
     await submit({}, "Describe this picture");
     await settle();
     assert.equal(asked.length, 1, "a person who took over is left alone");
+  },
+);
+
+test(
+  "the AI opens a site in the default browser without typing its address",
+  { skip: process.platform !== "linux" },
+  async (t) => {
+    const opened = [];
+    class Client {
+      constructor(_, callbacks) {
+        this.callbacks = callbacks;
+      }
+      async ask() {
+        await this.callbacks.observe("same", false);
+        await this.callbacks.bind("same")([
+          { action: "open", text: "jspaint.app", effect: "none" },
+        ]);
+        this.callbacks.done("ok");
+      }
+      fail(message) {
+        assert.fail(message);
+      }
+      interrupt() {}
+      close() {}
+    }
+    const driver = { active: () => "editor", typing: () => false };
+    const submit = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }), {
+      opened,
+      access: { close() {}, run: async () => null },
+      nativeImage: {
+        createFromDataURL: () => ({
+          getSize: () => ({ width: 1, height: 1 }),
+          toBitmap: () => Buffer.alloc(4),
+        }),
+      },
+    });
+    t.after(submit.stop);
+    await submit({}, "Draw a badge in an online paint program");
+    assert.deepEqual(opened, [["xdg-open https://jspaint.app/", undefined]]);
   },
 );
 

@@ -522,11 +522,13 @@ test("open accepts listed programs in any case and common aliases", () => {
   }
 });
 
-test("open still rejects web addresses and anything unlisted", () => {
+// On Linux a plain site address is allowed. See drawing.test.js.
+const sites = process.platform === "linux" ? [] : ["youtube.com"];
+test("open still rejects anything unlisted", () => {
   for (const text of [
     "YouTube",
-    "youtube.com",
-    "https://www.youtube.com/",
+    ...sites,
+    "http://www.youtube.com/",
     "chrome.exe",
     "/tmp",
     "__proto__",

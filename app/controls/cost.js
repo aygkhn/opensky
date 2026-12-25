@@ -1,3 +1,4 @@
+const { siteAddress } = require("../address");
 // Decides whether a mistake would cost something. Local facts come first: the
 // control's own name, the app in front and the key. A model can say that a step
 // pays, sends or deletes, and that only ever adds a question. It can't remove one.
@@ -177,7 +178,14 @@ const commands =
 
 // Return and Space press whatever is focused, so they need to know where.
 function submits(step, app) {
-  if (!app) return "unknown";
+  // GNOME doesn't tell which app is in front. An address with nothing after it
+  // opens a page in a browser, and isn't a command or a message anywhere else.
+  if (!app)
+    return step.effect === "none" &&
+      step.action === "type" &&
+      siteAddress(step.text.replace(/\r?\n$/, ""))
+      ? null
+      : "unknown";
   if (terminals.test(app.id)) return "run";
   if (messengers.test(app.id)) return "send";
   return step.effect === "none" ? null : "unknown";

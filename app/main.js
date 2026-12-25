@@ -54,6 +54,7 @@ const {
   spokenStop,
   whisperLanguage,
 } = require("./languages");
+const { siteAddress } = require("./address");
 const {
   LocalCommands,
   expectApps,
@@ -2345,6 +2346,10 @@ function restPointer() {
   pointerTimer = setTimeout(clearOverlay, 900);
 }
 async function openProgram(name) {
+  if (siteAddress(name))
+    return void (await installed.start(["xdg-open", siteAddress(name)], {
+      extra: await driver.startup?.(),
+    }));
   if (!Object.hasOwn(programs, name) && !folders.includes(name)) {
     const app = installed.titled(name);
     return void (await installed.open(app, await driver.startup?.()));
@@ -2445,6 +2450,8 @@ const titles = [
   "Videos",
 ];
 function title(name) {
+  const site = siteAddress(name);
+  if (site) return new URL(site).hostname.replace(/^www\./, "");
   const shown = name.replace(/^\w/, (c) => c.toUpperCase());
   return titles.includes(shown) ? tr(shown) : shown;
 }
