@@ -416,7 +416,7 @@ test("a slow warm-up helps the first short command without trimming a word", asy
   await speak(2, 90);
   usePackagedWhisper(null);
   await speak(2, 90);
-  assert.deepEqual(sizes, ["640", "1000", null, null, null]);
+  assert.deepEqual(sizes, ["1024", "1112", null, null, null]);
 });
 
 test("a timeout changes only the next request on the same server and never resends audio", async (t) => {
@@ -449,7 +449,10 @@ test("a timeout changes only the next request on the same server and never resen
   t.after(() => other.close());
   usePackagedWhisper(other);
   await transcribe(data, read, new AbortController().signal, "en");
-  assert.deepEqual(sizes, [null, null, "640", null]);
+  assert.deepEqual(sizes, [null, null, "1024", null]);
+  other.inferenceMs = 600;
+  await transcribe(data, read, new AbortController().signal, "tr");
+  assert.equal(sizes.at(-1), "640");
 });
 
 // Answers like the packaged server: the words, and with `verbose_json` how

@@ -241,7 +241,10 @@ const whisperTimeout = 30000;
 // Whisper normally encodes up to 30 seconds, even for a short command.
 // Keep the whole clip plus at least 512 positions of padding on slower
 // machines. Only shorten the bundled server's window for our mono PCM16.
-function speechWindow(audio) {
+// Turkish was measured to stay as accurate with less, a third faster. English
+// wasn't: "Run workflow daily report" no longer came through.
+function speechWindow(audio, spoken) {
+  const [least, padding] = spoken === "tr" ? [640, 400] : [1024, 512];
   if (
     audio.length <= 44 ||
     audio.toString("latin1", 0, 4) !== "RIFF" ||
@@ -256,7 +259,10 @@ function speechWindow(audio) {
   )
     return;
   // One position per 20 ms at 16 kHz.
-  const positions = Math.max(640, Math.ceil((audio.length - 44) / 640) + 400);
+  const positions = Math.max(
+    least,
+    Math.ceil((audio.length - 44) / 640) + padding,
+  );
   if (positions < 1500) return String(positions);
 }
 // The languages this computer is set to, as Whisper names them.
@@ -306,8 +312,9 @@ async function transcribe(wav, request, signal, language, tr) {
     ? await ready("whisper", request, signal)
     : endpoint("whisper");
   const audio = Buffer.from(wav.split(",")[1], "base64");
-  const window = server?.inferenceMs >= 300 && speechWindow(audio);
+  const slow = server?.inferenceMs >= 300;
   async function read(spoken, report) {
+    const window = slow && speechWindow(audio, spoken);
     const form = new FormData();
     form.append(
       "file",
