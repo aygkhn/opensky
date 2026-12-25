@@ -59,7 +59,8 @@
     "linux": {
       "asarUnpack": [
         "app/gnome-portal.py",
-        "app/pipewire.py"
+        "app/pipewire.py",
+        "app/startup-token.py"
       ],
       "target": [
         "AppImage",

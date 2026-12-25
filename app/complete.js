@@ -8,6 +8,7 @@ const { numberCommand } = require("./controls/numbers");
 function complete(text, shortcuts, language) {
   if (["show", "hide"].includes(numberCommand(text, false, language)))
     return true;
+  if (shortcuts.opens?.(text)) return true;
   const step = shortcuts.peek(text, language);
   if (["scroll", "open", "copy_region"].includes(step?.action)) return true;
   return (

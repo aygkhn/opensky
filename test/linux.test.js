@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { setTimeout: delay } = require("node:timers/promises");
-const { linux, chord } = require("../app/linux");
+const { linux, chord, startupToken } = require("../app/linux");
 const hypr = {
   HYPRLAND_INSTANCE_SIGNATURE: "test",
   WAYLAND_DISPLAY: "wayland-1",
@@ -479,4 +479,25 @@ test("Linux opens the settings of the desktop in use", posix, async (t) => {
       [expected],
     );
   assert.deepEqual(await opened(t, "settings", all, hypr), ["omarchy-menu"]);
+});
+
+test("a startup token is passed on only when it is one plain word", async () => {
+  const token = (error, out) =>
+    startupToken((file, args, options, done) => {
+      assert.equal(file, "/usr/bin/python3");
+      assert.match(args[0], /startup-token\.py$/);
+      assert.ok(options.timeout <= 2000);
+      done(error, out);
+    });
+  assert.deepEqual(await token(null, "opensky-1_TIME5\n"), {
+    DESKTOP_STARTUP_ID: "opensky-1_TIME5",
+    XDG_ACTIVATION_TOKEN: "opensky-1_TIME5",
+  });
+  for (const [error, out] of [
+    [Error("no Gdk"), ""],
+    [null, ""],
+    [null, "two words"],
+    [null, "x".repeat(201)],
+  ])
+    assert.deepEqual(await token(error, out), {});
 });

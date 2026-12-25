@@ -19,6 +19,8 @@ const {
   ready,
   transcribe,
   usePackagedWhisper,
+  expectCommands,
+  expectPrograms,
   expectLanguages,
   WhisperUnavailable,
 } = require("../app/local-services");
@@ -511,6 +513,68 @@ test("Automatic starts with the likely language and listens again only if it was
   const chosen = await hear({ es: 0.97 }, texts, "en");
   assert.deepEqual(chosen.languages, ["en"]);
   assert.equal(chosen.passes[0].report, false);
+});
+
+test("installed program names help Turkish speech, on this computer only", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectPrograms(() => []);
+  });
+  expectPrograms(() => ["Postman", "KiCad"]);
+  const hint = async (language) => {
+    const { passes, request } = spoken({}, {});
+    await transcribe(wav, request, new AbortController().signal, language);
+    return passes[0].hint;
+  };
+  assert.doesNotMatch(await hint("tr"), /Postman/);
+  const { server } = fixture();
+  t.after(() => server.close());
+  usePackagedWhisper(server);
+  assert.match(await hint("tr"), /düğme, Postman, KiCad\.$/);
+  assert.doesNotMatch(await hint("en"), /Postman/);
+});
+
+test("a whole command in the computer’s language wins over a sound-alike", async (t) => {
+  t.after(() => {
+    usePackagedWhisper(null);
+    expectLanguages([]);
+    expectCommands(null);
+  });
+  expectCommands((text) => /^(Terminali aç|Scroll down)$/.test(text));
+  const hear = async (languages, odds, texts, clip = wav) => {
+    const { server } = fixture();
+    t.after(() => server.close());
+    usePackagedWhisper(server);
+    expectLanguages(languages);
+    const { passes, request } = spoken(odds, texts);
+    const { signal } = new AbortController();
+    const text = await transcribe(clip, request, signal, "auto");
+    return [text, passes.map((p) => p.language).join()];
+  };
+  const terminal = { tr: "Terminali aç", en: "Terminally, Age" };
+  // The first reading is a command already.
+  assert.deepEqual(await hear(["tr-TR"], { en: 0.9 }, terminal), [
+    "Terminali aç",
+    "tr",
+  ]);
+  // An English system with a Turkish keyboard starts in English.
+  assert.deepEqual(await hear(["en-US", "tr"], { en: 0.9 }, terminal), [
+    "Terminali aç",
+    "en,tr",
+  ]);
+  // Anything that isn’t a command keeps the likely language.
+  const words = { en: "What is this", tr: "Vat iz dis" };
+  assert.deepEqual(await hear(["en-US", "tr"], { en: 0.9 }, words), [
+    "What is this",
+    "en,tr",
+  ]);
+  // A longer request isn’t read again.
+  const long =
+    "data:audio/wav;base64," + Buffer.alloc(32000 * 5).toString("base64");
+  assert.deepEqual(await hear(["en-US", "tr"], { en: 0.9 }, words, long), [
+    "What is this",
+    "en",
+  ]);
 });
 
 test("Automatic takes a short request for the computer’s own language before a rare one", async (t) => {

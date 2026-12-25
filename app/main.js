@@ -55,6 +55,8 @@ const {
   whisperLanguage,
 } = require("./languages");
 const { LocalCommands, folders, programs, validate } = require("./commands");
+const { InstalledApps } = require("./installed-apps");
+const { complete } = require("./complete");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
@@ -68,6 +70,8 @@ const {
   transcribe,
   endpoint,
   usePackagedWhisper,
+  expectCommands,
+  expectPrograms,
   expectLanguages,
   WhisperUnavailable,
 } = require("./local-services");
@@ -229,6 +233,11 @@ function setupHandler(name, fn) {
   if (!waylandOnly) ipcMain.handle(name, fn);
 }
 const shortcuts = new LocalCommands();
+const installed = linux && new InstalledApps();
+// A whole command, so speech needs only a short pause after it.
+shortcuts.opens = (text) => !!installedStep(text);
+if (installed) expectPrograms(() => installed.brands());
+expectCommands((text) => complete(text, shortcuts, config.language));
 // Keep overlay bounds and input transparency under XWayland. Hyprland handles
 // actual input and capture, including native Wayland clients.
 // GNOME does the same through its desktop portal.
@@ -1950,7 +1959,11 @@ function finish(message, kind = "done") {
         : unsure(tr, guard.reason, !here);
   } else if (guard.unverifiedLaunch) {
     kind = "note";
-    message = tr("Did that work?");
+    // On Linux nothing says which app is in front. The system did accept the
+    // launch, so say what was started instead of asking.
+    message = linux
+      ? tr("Opening {name}", { name: guard.unverifiedLaunch })
+      : tr("Did that work?");
   }
   if (lesson && !lesson.editor) {
     request = null;
@@ -2262,7 +2275,19 @@ async function openProgram(name) {
     return;
   }
   if (linux) {
-    await driver.launch(name);
+    try {
+      const entry = driver.gnome && installed.forCommand(driver.programs[name]);
+      if (entry) await installed.open(entry, await driver.startup());
+      else await driver.launch(name);
+    } catch (error) {
+      // Flatpak programs have no command of their own, only a menu entry.
+      const missing = error.cause?.code === "ENOENT" && error.cause.path;
+      const app =
+        missing &&
+        (installed.named({ name }) || installed.named({ name: missing }));
+      if (!app) throw error;
+      await installed.open(app, await driver.startup?.());
+    }
     return;
   }
   const target = programs[name][mac ? 0 : 1];
@@ -2295,7 +2320,12 @@ function programInFront(expected) {
 // A browser link, folder or Store app can be handed off without identifying
 // the receiving app. Don't take a screenshot to confirm a local command.
 async function openLocal(name, signal) {
-  const expected = await openProgram(name);
+  const expected = await openProgram(name).catch((error) => {
+    if (error.cause?.code !== "ENOENT") throw error;
+    throw Error(
+      tr("{name} isn’t installed on this computer.", { name: title(name) }),
+    );
+  });
   signal.throwIfAborted();
   // Give a cold start a moment. Only re-read the app in front, never launch
   // again or send input to find out whether the handoff worked.
@@ -2304,7 +2334,7 @@ async function openLocal(name, signal) {
     signal.throwIfAborted();
     if (programInFront(expected)) return;
   }
-  guard.unverifiedLaunch = true;
+  guard.unverifiedLaunch = title(name);
 }
 // Whether opening this app brings back a window that's in front already. On
 // Windows, most apps open another one, and text has to wait for that.
@@ -3258,8 +3288,11 @@ function connect() {
       }
       rememberRequest(text);
       acted = false;
-      if (!isWorkflow(text)) return undefined;
-      return inPlace(() => runWorkflow(text, true));
+      if (isWorkflow(text)) return inPlace(() => runWorkflow(text, true));
+      const step = shortcuts.peek(text, config.language) || installedStep(text);
+      if (!opensDirectly(step)) return undefined;
+      shortcuts.reset();
+      return openDirectly(step).then(() => tr("Done"));
     },
     controlRefs: config.shareControls === true,
     observe: (frame, share = true) =>
@@ -3973,6 +4006,34 @@ ipcMain.on("next", (event, act, updateRequest) => {
     number,
   );
 });
+// Opening a program needs neither the screen nor the mouse, so GNOME doesn't
+// have to share them first.
+const opensDirectly = (step) =>
+  step?.action === "program" ||
+  (step?.action === "open" && driver.gnome && !windowOnly.active && !lesson);
+async function openDirectly(step) {
+  const { signal } = guard;
+  acted = true;
+  if (step.action === "program") {
+    const { app } = step;
+    status(tr("Opening {name}", { name: app.name }));
+    const extra = await driver.startup?.();
+    signal.throwIfAborted();
+    await installed.open(app, extra);
+    guard.unverifiedLaunch = app.name;
+    return;
+  }
+  validate([step]);
+  status(doing(step));
+  await openLocal(step.text, signal);
+}
+// Programs without a built-in name open by the one in the app menu.
+function installedStep(input) {
+  // A request for one window, or a lesson, stays with what it can check.
+  const app =
+    installed && !windowOnly.active && !lesson && installed.find(input);
+  return app && { action: "program", app };
+}
 async function run(input, command) {
   if (desktopCommand(input))
     return end("note", tr("Type computer commands in the bar."));
@@ -3986,8 +4047,9 @@ async function run(input, command) {
   if (command === undefined) numbers.clear();
   const step =
     command === undefined
-      ? shortcuts.match(input, config.language)
+      ? shortcuts.match(input, config.language) || installedStep(input)
       : { action: "numbers", command };
+  const direct = opensDirectly(step);
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
   // File operations stay local on GNOME. Replay still requests sharing.
@@ -4014,7 +4076,13 @@ async function run(input, command) {
     const focusVersion = barFocusVersion;
     // Wayland has no local control map. Don't open GNOME's screen-sharing
     // dialog just to report that a number command has no matching control.
-    if (!localWorkflow && (command === undefined || !compositor))
+    if (direct) {
+      // The bar gives the keyboard back, so the new window can have it.
+      if (bar.isFocused()) {
+        bar.hide();
+        bar.showInactive();
+      }
+    } else if (!localWorkflow && (command === undefined || !compositor))
       ({ window, forced } = (await release()) ?? {});
     if (token !== epoch) return;
     // Keys must reach the window people came from, however they sent this.
@@ -4031,7 +4099,7 @@ async function run(input, command) {
       if (token !== epoch) return;
     }
 
-    await followScreen({ pointer: !!step && atPointer([step]) });
+    if (!direct) await followScreen({ pointer: !!step && atPointer([step]) });
     if (token !== epoch) return;
     if (windowOnly.active) {
       await rested();
@@ -4050,12 +4118,15 @@ async function run(input, command) {
       if (result.startsWith("Paused · ")) stop(result);
       else finish(tr(result), kind);
     } else if (step) {
-      if (!["label", "open", "record"].includes(step.action)) await delay(35);
+      if (!["label", "open", "program", "record"].includes(step.action))
+        await delay(35);
       if (token !== epoch) return;
       const result =
         step.action === "numbers"
           ? await navigate(step.command)
-          : await act([step], true);
+          : direct
+            ? await openDirectly(step)
+            : await act([step], true);
       if (token === epoch) {
         shortcuts.completed(step);
         const done = tr("Done");
@@ -4154,6 +4225,7 @@ else
     const systemLanguages = app.getPreferredSystemLanguages();
     locale = language(systemLanguages[0] || app.getLocale());
     expectLanguages(systemLanguages);
+    if (installed) installed.speak(systemLanguages);
     // An English system with a Turkish keyboard belongs to someone who may well
     // speak Turkish. Read it in the background and carry on without it.
     if (driver.gnome)
@@ -4162,8 +4234,12 @@ else
         ["get", "org.gnome.desktop.input-sources", "sources"],
         { timeout: 5000 },
         (error, out) => {
-          if (!error)
-            expectLanguages([...systemLanguages, ...keyboardLanguages(out)]);
+          if (error) return;
+          const spoken = [...systemLanguages, ...keyboardLanguages(out)];
+          expectLanguages(spoken);
+          installed.speak(spoken);
+          // The first look at the app menu takes a moment.
+          installed.list();
         },
       );
     configPath = path.join(app.getPath("userData"), "preferences.json");

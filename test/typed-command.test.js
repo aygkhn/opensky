@@ -73,6 +73,22 @@ function loadCommand(t, Client, driver = {}, cursor, options = {}) {
   driver.monitorPixels ??= (rect) => rect;
   stub("../app/native", driver);
   stub("../app/linux", { linux: () => driver });
+  // Never look at, or start, the programs of the computer running the tests.
+  stub("../app/installed-apps", {
+    InstalledApps: class {
+      find(text) {
+        return options.menu?.[text];
+      }
+      forCommand() {}
+      named() {}
+      brands() {
+        return [];
+      }
+      async open(app, extra) {
+        options.opened.push([app.name, extra]);
+      }
+    },
+  });
   stub("../app/controls/platform", {
     platformAccess: () => options.access ?? { close() {} },
   });
@@ -433,6 +449,72 @@ test("GNOME asks to share for workflow replay only", async (t) => {
   await command({}, "delete workflow demo");
   assert.equal(requests, 1);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)), {});
+});
+
+test("GNOME opens an installed program at once, typed or spoken, without sharing", async (t) => {
+  const opened = [];
+  const launched = [];
+  let voice;
+  const extra = { XDG_ACTIVATION_TOKEN: "token" };
+  const driver = {
+    gnome: true,
+    programs: {},
+    ready: () => false,
+    open: assert.fail,
+    startup: async () => extra,
+    launch: async (name) => {
+      if (name === "chrome")
+        throw Error("Could not open chromium.", {
+          cause: Object.assign(Error(), { code: "ENOENT", path: "chromium" }),
+        });
+      launched.push(name);
+    },
+  };
+  const command = loadCommand(
+    t,
+    class {
+      constructor(_key, options) {
+        voice = options;
+      }
+      async ask() {
+        voice.done("Answer");
+      }
+      interrupt() {}
+      close() {}
+    },
+    driver,
+    () => ({ x: 0, y: 0 }),
+    {
+      platform: "linux",
+      menu: { "Firefox'u aç": { name: "Firefox" } },
+      opened,
+    },
+  );
+  t.after(command.stop);
+  await command({}, "Firefox'u aç");
+  assert.deepEqual(opened, [["Firefox", extra]]);
+  assert.deepEqual(command.last(), { kind: "note", text: "Opening Firefox" });
+  await command({}, "open calculator");
+  assert.deepEqual(launched, ["calculator"]);
+  assert.equal(command.last().text, "Opening Calculator");
+  await command({}, "open chrome");
+  assert.equal(
+    command.last().notice.text,
+    "Chrome isn’t installed on this computer.",
+  );
+  // Anything else shares the screen and goes to the AI. A spoken request can
+  // then open a program too.
+  driver.ready = () => true;
+  driver.open = driver.release = async () => {};
+  command({}, "Describe this").catch(() => {});
+  for (let i = 0; !voice && i < 50; i++) await new Promise(setImmediate);
+  assert.equal(voice.workflow("sesi aç"), undefined);
+  assert.equal(voice.shortcuts.opens("Firefox'u aç"), true);
+  assert.equal(voice.shortcuts.opens("sesi aç"), false);
+  assert.equal(await voice.workflow("Firefox'u aç"), "Done");
+  assert.equal(opened.length, 2);
+  await voice.workflow("open calculator");
+  assert.deepEqual(launched, ["calculator", "calculator"]);
 });
 
 test("typed learning needs an explicit review and an edit bound to that review", async (t) => {

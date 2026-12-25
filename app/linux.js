@@ -1,6 +1,7 @@
 // Linux input is deliberately unprivileged. Never interpolate a prompt into a shell.
 const { execFile, spawn } = require("node:child_process");
 const { homedir } = require("node:os");
+const path = require("node:path");
 const { gnome, isGnomeWayland } = require("./gnome");
 const { normalizeShortcut } = require("./commands");
 const { waylandCommands, scrollSteps } = require("./wayland");
@@ -123,9 +124,30 @@ function desktopApps(env) {
     ? { ...apps, settings: [desktopSettings[desktop]] }
     : gnomeApps;
 }
-function start([bin, ...args]) {
+// What brings a program that's already running to the front on GNOME. Opening
+// works without it, so a missing library or a slow answer only skips it.
+function startupToken(exec = execFile) {
+  const file = path
+    .join(__dirname, "startup-token.py")
+    .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
+  return new Promise((resolve) => {
+    exec("/usr/bin/python3", [file], { timeout: 1500 }, (error, out) => {
+      const token = !error && String(out).trim();
+      resolve(
+        token && /^[\x21-\x7e]{1,200}$/.test(token)
+          ? { DESKTOP_STARTUP_ID: token, XDG_ACTIVATION_TOKEN: token }
+          : {},
+      );
+    });
+  });
+}
+function start([bin, ...args], extra) {
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, args, { stdio: "ignore", detached: true });
+    const child = spawn(bin, args, {
+      stdio: "ignore",
+      detached: true,
+      ...(extra && { env: { ...process.env, ...extra } }),
+    });
     child.once("error", (cause) =>
       reject(Error("Could not open " + bin + ". Is it installed?", { cause })),
     );
@@ -135,13 +157,14 @@ function start([bin, ...args]) {
     });
   });
 }
-async function launch(name, list = apps) {
+async function launch(name, list = apps, startup) {
   if (!Object.hasOwn(list, name)) throw Error("Unknown Linux application");
   const command = list[name];
   const choices = Array.isArray(command[0]) ? command : [command];
+  const extra = await startup?.();
   for (const [i, choice] of choices.entries()) {
     try {
-      return await start(choice);
+      return await start(choice, extra);
     } catch (error) {
       // Only a missing program leads to the next name. Never start a second
       // one after a program that exists has failed.
@@ -188,9 +211,12 @@ end`;
 function linux(env = process.env, exec = run) {
   if (isGnomeWayland(env)) {
     const driver = gnome();
+    const startup = async () => (env.DISPLAY ? startupToken() : {});
     return {
       ...driver,
-      launch: (name) => launch(name, gnomeApps),
+      startup,
+      programs: gnomeApps,
+      launch: (name) => launch(name, gnomeApps, startup),
       async press(value) {
         const names = normalizeShortcut(value).split("+");
         chord(names.join("+"));
@@ -507,4 +533,4 @@ function linux(env = process.env, exec = run) {
     },
   };
 }
-module.exports = { linux, chord };
+module.exports = { startupToken, linux, chord };

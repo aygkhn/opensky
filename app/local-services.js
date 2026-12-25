@@ -282,6 +282,18 @@ function likeliest(odds) {
     }
   return best;
 }
+// Set by the app, which knows the built-in commands and installed programs.
+let isCommand = null;
+// Names of installed programs, only ever given to the packaged speech server.
+let programNames = () => [];
+function expectPrograms(names) {
+  programNames = names;
+}
+// About four seconds, as the data URL that arrives here.
+const shortRequest = (4 * 32000 * 4) / 3;
+function expectCommands(check) {
+  isCommand = check && ((text) => !!text && check(text));
+}
 async function transcribe(wav, request, signal, language, tr) {
   const token = whisperLanguage(language);
   if (!token)
@@ -307,7 +319,10 @@ async function transcribe(wav, request, signal, language, tr) {
     form.append("temperature", "0");
     form.append("language", spoken);
     form.append("translate", "false");
-    const hint = vocabulary[spoken];
+    let hint = vocabulary[spoken];
+    // Measured in Turkish only, where it helps names and leaves other speech be.
+    const names = server && spoken === "tr" ? programNames() : [];
+    if (names.length) hint = `${hint.replace(/\.$/, "")}, ${names.join(", ")}.`;
     if (hint) form.append("prompt", hint);
     const requestSignal = AbortSignal.any([
       signal,
@@ -369,12 +384,35 @@ async function transcribe(wav, request, signal, language, tr) {
     // spoken last, and read again only if it was another.
     const guess = server.spoken ?? own[0] ?? "en";
     const first = await read(guess, true);
+    // A few words can sound like another language: “terminali aç” came back as
+    // “Terminally, Age”. Words that are a whole command need no second reading.
+    if (isCommand?.(first.text)) {
+      server.spoken = guess;
+      server.inferenceMs = performance.now() - started;
+      return first.text;
+    }
     const spoken = likeliest(first.odds);
     text =
       spoken === guess
         ? first.text
         : (await read(spoken ?? "auto", false)).text;
     if (text && spoken) server.spoken = spoken;
+    // The same mistake the other way round. Commands are short, so only a short
+    // request is worth a look in another language of this computer.
+    const other = own.find((token) => ![guess, spoken].includes(token));
+    if (
+      isCommand &&
+      text &&
+      other &&
+      wav.length < shortRequest &&
+      !isCommand(text)
+    ) {
+      const again = (await read(other, false)).text;
+      if (isCommand(again)) {
+        text = again;
+        server.spoken = other;
+      }
+    }
   } else ({ text } = await read(token, false));
   if (server) server.inferenceMs = performance.now() - started;
   return text;
@@ -382,6 +420,8 @@ async function transcribe(wav, request, signal, language, tr) {
 module.exports = {
   WhisperUnavailable,
   usePackagedWhisper,
+  expectCommands,
+  expectPrograms,
   expectLanguages,
   canPreviewSpeech,
   studioId,

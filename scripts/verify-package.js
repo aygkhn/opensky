@@ -64,7 +64,7 @@ function verifyResources(root, projectDir) {
     if (!entries.includes(file))
       throw Error("Missing application file: " + file);
   }
-  for (const name of ["gnome-portal.py", "pipewire.py"])
+  for (const name of ["gnome-portal.py", "pipewire.py", "startup-token.py"])
     if (!existsSync(join(root, "app.asar.unpacked", "app", name)))
       throw Error(
         "The GNOME desktop portal helper must be available to Python.",

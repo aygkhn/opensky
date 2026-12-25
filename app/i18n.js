@@ -1,4 +1,6 @@
 const korean = {
+  "{name} isn’t installed on this computer.":
+    "{name}이(가) 이 컴퓨터에 설치되어 있지 않습니다.",
   Browser: "브라우저",
   Calculator: "계산기",
   Calendar: "캘린더",
@@ -937,6 +939,7 @@ const korean = {
 };
 
 const simplifiedChinese = {
+  "{name} isn’t installed on this computer.": "这台电脑上没有安装 {name}。",
   Browser: "浏览器",
   Calculator: "计算器",
   Calendar: "日历",
@@ -1872,6 +1875,7 @@ const simplifiedChinese = {
 };
 
 const traditionalChinese = {
+  "{name} isn’t installed on this computer.": "這部電腦上沒有安裝 {name}。",
   Browser: "瀏覽器",
   Calculator: "計算機",
   Calendar: "行事曆",
@@ -2808,6 +2812,8 @@ const traditionalChinese = {
 };
 
 const turkish = {
+  "{name} isn’t installed on this computer.":
+    "{name} bu bilgisayarda kurulu değil.",
   Browser: "Tarayıcı",
   Calculator: "Hesap makinesi",
   Calendar: "Takvim",
